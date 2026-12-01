@@ -39,7 +39,68 @@ body.menu-open:after{content:'';display:none}
 @media(max-width:850px){.entry-layout{grid-template-columns:1fr}.entry-side{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.entry-side{grid-template-columns:1fr}.entry-main{padding:17px}.number-input span{font-size:8px;padding:0 8px}}
 /* READABILITY UPDATE · 14PX STANDARD */
-body{font-size:14px}.nav button{font-size:14px}.nav button .ic{font-size:18px}.navlabel{font-size:11px}.brand small{font-size:10px}.sidebottom{font-size:11px}.sidebottom b{font-size:12px}.crumb,.user{font-size:13px}.welcome p{font-size:14px}.eyebrow{font-size:11px}.welcome-tag{font-size:11px}.pagehead h2{font-size:19px}.pagehead p{font-size:14px}.period,.select,.search,.field input,.field textarea,.field select{font-size:14px}.field label{font-size:14px;font-weight:700;color:#244b5b}.btn{font-size:14px;padding:11px 17px}.panel h3{font-size:14px}.hint,.stat .label,.stat small,.badge,.notice,.entry-feedback{font-size:12px}.stat .label{font-size:13px}.stat small{font-size:12px}table th{font-size:12px;color:#526d78;font-weight:700}table td{font-size:14px;color:#294b5a}.entry-step b{font-size:14px}.entry-step small{font-size:12px}.number-input input{font-size:18px!important}.number-input span{font-size:12px}.summary-empty b,.summary-data small,.quick-guide ul{font-size:13px}.chartplaceholder b{font-size:13px}.chartplaceholder small{font-size:12px}.barrow,.barrow b{font-size:11px}.monthlabels{font-size:10px}@media(max-width:680px){.nav button{font-size:14px}.pagehead h2{font-size:18px}.field label{font-size:14px}}.spm-full-table{min-width:1850px;table-layout:auto}.spm-full-table th,.spm-full-table td{white-space:nowrap;padding:12px 10px;vertical-align:top}.spm-full-table th:first-child,.spm-full-table td:first-child{position:sticky;left:0;background:#fff;z-index:1}.spm-full-table th:nth-child(2),.spm-full-table td:nth-child(2){position:sticky;left:70px;background:#fff;z-index:1;min-width:260px;white-space:normal}.spm-full-table th:nth-child(2){z-index:2}.spm-full-table .num-cell{text-align:right;font-variant-numeric:tabular-nums}.spm-full-table .long-cell{white-space:normal;min-width:260px;max-width:340px;line-height:1.65}.spm-full-table .method-tag{display:block;color:#81959b;font-size:11px;margin-top:4px}.muted-cell{color:#a3b0b3;font-style:italic}</style></head><body>
+body{font-size:14px}.nav button{font-size:14px}.nav button .ic{font-size:18px}.navlabel{font-size:11px}.brand small{font-size:10px}.sidebottom{font-size:11px}.sidebottom b{font-size:12px}.crumb,.user{font-size:13px}.welcome p{font-size:14px}.eyebrow{font-size:11px}.welcome-tag{font-size:11px}.pagehead h2{font-size:19px}.pagehead p{font-size:14px}.period,.select,.search,.field input,.field textarea,.field select{font-size:14px}.field label{font-size:14px;font-weight:700;color:#244b5b}.btn{font-size:14px;padding:11px 17px}.panel h3{font-size:14px}.hint,.stat .label,.stat small,.badge,.notice,.entry-feedback{font-size:12px}.stat .label{font-size:13px}.stat small{font-size:12px}table th{font-size:12px;color:#526d78;font-weight:700}table td{font-size:14px;color:#294b5a}.entry-step b{font-size:14px}.entry-step small{font-size:12px}.number-input input{font-size:18px!important}.number-input span{font-size:12px}.summary-empty b,.summary-data small,.quick-guide ul{font-size:13px}.chartplaceholder b{font-size:13px}.chartplaceholder small{font-size:12px}.barrow,.barrow b{font-size:11px}.monthlabels{font-size:10px}@media(max-width:680px){.nav button{font-size:14px}.pagehead h2{font-size:18px}.field label{font-size:14px}}.spm-full-table{min-width:1850px;table-layout:auto}.spm-full-table th,.spm-full-table td{white-space:nowrap;padding:12px 10px;vertical-align:top}.spm-full-table th:first-child,.spm-full-table td:first-child{position:sticky;left:0;background:#fff;z-index:1}.spm-full-table th:nth-child(2),.spm-full-table td:nth-child(2){position:sticky;left:70px;background:#fff;z-index:1;min-width:260px;white-space:normal}.spm-full-table th:nth-child(2){z-index:2}.spm-full-table .num-cell{text-align:right;font-variant-numeric:tabular-nums}.spm-full-table .long-cell{white-space:normal;min-width:260px;max-width:340px;line-height:1.65}.spm-full-table .method-tag{display:block;color:#81959b;font-size:11px;margin-top:4px}.muted-cell{color:#a3b0b3;font-style:italic}
+/* LAYOUT REFINEMENT · PREVENT CLIPPING */
+html{scroll-behavior:smooth}body{overflow-x:hidden;font-size:14px;line-height:1.55}
+.main,.content,.view,.panel,.grid2>*,.entry-layout>*,.formgrid>*{min-width:0}
+.content{width:100%;max-width:1500px;padding-left:clamp(14px,2.4vw,34px);padding-right:clamp(14px,2.4vw,34px)}
+.welcome{padding:clamp(20px,2.4vw,30px);min-height:150px}
+.welcome h1{font-size:clamp(21px,2vw,27px);line-height:1.3;overflow-wrap:anywhere}
+.welcome p{font-size:14px;line-height:1.7;max-width:760px}
+.welcome-tag{max-width:220px;white-space:normal;text-align:center;line-height:1.4}
+.pagehead{align-items:flex-start;flex-wrap:wrap}
+.pagehead h2{font-size:clamp(18px,1.6vw,21px);line-height:1.35}
+.pagehead p{font-size:13px;line-height:1.6}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stat{min-width:0;padding:16px}
+.stat .label{font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+.stat strong{font-size:clamp(21px,2vw,27px);line-height:1.25;overflow-wrap:anywhere}
+.stat small{font-size:12px;line-height:1.5;display:block;max-width:100%}
+.grid2{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.panel{padding:clamp(14px,1.5vw,21px);overflow:hidden}
+.panelhead{align-items:flex-start;flex-wrap:wrap}
+.panel h3{font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.hint{font-size:12px;line-height:1.45}
+.chartplaceholder{height:auto;min-height:300px;padding:12px;overflow:visible}
+.radar-chart{display:flex;flex-direction:column;justify-content:center;gap:4px}
+.radar-wrap{width:100%;max-width:560px;margin:0 auto;overflow:visible}
+.radar-wrap svg{display:block;width:100%;height:auto;min-width:0;overflow:visible}
+.radar-legend{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:0 8px 5px;color:#637e83;font-size:12px}
+.radar-legend span{display:flex;align-items:center;gap:7px}
+.radar-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#00a99b}
+.tablewrap{max-width:100%;overscroll-behavior-x:contain}
+table{font-size:13px}
+.spm-full-table{min-width:1800px}
+.spm-full-table th,.spm-full-table td{font-size:13px;line-height:1.5}
+.spm-full-table .long-cell{min-width:240px;max-width:320px;white-space:normal;overflow-wrap:anywhere}
+.field label{font-size:13px;line-height:1.45}
+.field input,.field textarea,.field select,.period,.select,.search{font-size:14px;min-width:0;max-width:100%;line-height:1.45}
+.field textarea{line-height:1.6}
+.entry-step small,.entry-feedback,.notice{font-size:13px;line-height:1.6}
+.entry-actions .btn{white-space:normal}
+.footer{font-size:11px;line-height:1.6}
+@media(max-width:1100px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}.chartplaceholder{min-height:280px}}
+@media(max-width:680px){
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stat{padding:12px}.stat strong{font-size:21px}
+ .topbar{gap:8px}.crumb{font-size:11px}
+ .top-actions{min-width:0}.user{display:none}
+ .welcome{min-height:0;padding:20px 17px}
+ .welcome:after{right:-90px}
+ .content{padding:14px 12px 28px}
+ .panel{padding:14px}
+ .chartplaceholder{min-height:250px;padding:6px}
+ .radar-wrap svg{max-height:330px}
+ .radar-legend{font-size:11px}
+ .entry-layout{grid-template-columns:minmax(0,1fr)}
+ .entry-side{grid-template-columns:1fr}
+ .formgrid{grid-template-columns:minmax(0,1fr)}
+ .wide{grid-column:auto}
+ .entry-main{padding:15px}
+ .tablewrap{margin-left:-2px;margin-right:-2px}
+}
+@media(max-width:380px){.stats{grid-template-columns:1fr}.global-year{min-width:76px}.topbar{padding:0 9px}.crumb{font-size:10px}}
+</style></head><body>
 <div class="shell"><aside class="sidebar" id="sidebar"><div class="brand"><div class="mark">✚</div><div><b>SPM LENSA</b><small>UPT PUSKESMAS LENDAH I</small></div></div>
 <div class="navlabel">MENU UTAMA</div><nav class="nav">
 <button class="active" data-page="dashboard"><span class="ic">⌂</span>Dashboard</button>
@@ -52,7 +113,7 @@ body{font-size:14px}.nav button{font-size:14px}.nav button .ic{font-size:18px}.n
 <div class="content"><section class="welcome"><div class="eyebrow">SISTEM MONITORING KINERJA</div><h1>Standar Pelayanan Minimal</h1><p>Monitoring, evaluasi, dan pemantauan capaian indikator SPM UPT Puskesmas Lendah I dalam satu dashboard terintegrasi.</p><div class="welcome-tag">● DATA TERINTEGRASI</div></section>
 <section id="dashboard" class="view"><div class="pagehead"><div><h2>Ringkasan Kinerja</h2><p>Gambaran umum capaian indikator Standar Pelayanan Minimal.</p></div></div>
 <div class="stats"><div class="stat"><div class="label">Total Indikator</div><strong>—</strong><small>Indikator SPM aktif</small><span class="sicon">▦</span></div><div class="stat"><div class="label">Total Realisasi</div><strong>—</strong><small>Akumulasi realisasi</small><span class="sicon">↗</span></div><div class="stat"><div class="label">Rata-rata Capaian</div><strong>—</strong><small>Persentase capaian</small><span class="sicon">◉</span></div><div class="stat"><div class="label">Capaian ≥ 100%</div><strong>—</strong><small>Indikator memenuhi target</small><span class="sicon">✓</span></div></div>
-<div class="grid2"><div class="panel"><div class="panelhead"><h3>CAPAIAN PER INDIKATOR</h3><span class="hint">Visualisasi tahunan</span></div><div class="chartplaceholder"><span>▥</span><b>Grafik capaian akan ditampilkan di sini</b><small>Menunggu integrasi data indikator</small></div></div><div class="panel"><div class="panelhead"><h3>TREN REALISASI BULANAN</h3><span class="hint">Januari – Desember</span></div><div class="chartplaceholder"><span>⌁</span><b>Grafik tren bulanan</b><small>Data bulanan akan terhubung pada tahap berikutnya</small></div></div></div>
+<div class="grid2"><div class="panel"><div class="panelhead"><h3>CAPAIAN PER INDIKATOR</h3><span class="hint">Visualisasi tahunan</span></div><div class="chartplaceholder"><span>▥</span><b>Grafik capaian akan ditampilkan di sini</b><small>Menunggu integrasi data indikator</small></div></div><div class="panel"><div class="panelhead"><h3>POLA CAPAIAN BULANAN</h3><span class="hint">Januari – Desember</span></div><div class="chartplaceholder"><span>⌁</span><b>Grafik tren bulanan</b><small>Data bulanan akan terhubung pada tahap berikutnya</small></div></div></div>
 <div class="panel tablepanel"><div class="panelhead"><h3>REKAPITULASI INDIKATOR SPM</h3><span class="badge">12 INDIKATOR · DATA MENYUSUL</span></div><div class="tablewrap"><table><thead><tr><th>NO</th><th>INDIKATOR</th><th>TARGET</th><th>REALISASI</th><th>CAPAIAN</th><th>STATUS</th></tr></thead><tbody><tr><td colspan="6" class="emptyrow">Data indikator akan ditampilkan setelah integrasi spreadsheet.</td></tr></tbody></table></div></div></section>
 <section id="indikator" class="view hidden"><div class="pagehead"><div><h2>Data Indikator SPM</h2><p>Daftar indikator, target, metode perhitungan, dan realisasi.</p></div><button class="btn light">＋ Tambah indikator</button></div><div class="panel"><div class="toolbar"><input class="search" placeholder="Cari nama indikator..."><select class="select"><option>Semua kategori</option></select><select class="select" id="indicator-year-select"><option value="2026">Tahun 2026</option><option value="2025">Tahun 2025</option><option value="2024">Tahun 2024</option><option value="2023">Tahun 2023</option><option value="2022">Tahun 2022</option><option value="2021">Tahun 2021</option><option value="2020">Tahun 2020</option><option value="2019">Tahun 2019</option><option value="2018">Tahun 2018</option></select></div><div class="notice">Data sumber lengkap: target, realisasi Januari–Desember, total, persentase, analisis, dan RTL. Geser tabel ke samping untuk melihat semua kolom.</div><div class="tablewrap"><table class="spm-full-table"><thead><tr><th>KODE</th><th>NAMA INDIKATOR</th><th>TARGET</th><th>JAN</th><th>FEB</th><th>MAR</th><th>APR</th><th>MEI</th><th>JUN</th><th>JUL</th><th>AGU</th><th>SEP</th><th>OKT</th><th>NOV</th><th>DES</th><th>TOTAL</th><th>%</th><th>ANALISIS</th><th>RTL</th><th>AKSI</th></tr></thead><tbody><tr><td colspan="20" class="emptyrow">Data indikator akan dimuat dari database.</td></tr></tbody></table></div></div></section>
 <section id="input" class="view hidden">
@@ -153,11 +214,34 @@ function drawIndicatorChart(items){
   el.className='chartplaceholder livechart';el.innerHTML='<div class="bars">'+rows.map(x=>'<div class="barrow"><span title="'+esc(x.indikator)+'">'+esc(x.indikator)+'</span><div class="track"><i style="width:'+Math.min(100,(Number(x.persentase)||0)/max*100)+'%"></i></div><b>'+pct(x.persentase)+'</b></div>').join('')+'</div>';
 }
 function drawMonthlyChart(items,months){
-  const el=document.querySelectorAll('#dashboard .grid2 .chartplaceholder')[1];if(!el)return;
+  const el=document.querySelectorAll('#dashboard .grid2 .chartplaceholder')[1];
+  if(!el)return;
   const vals=months.map((m,i)=>items.reduce((a,x)=>a+(Number(x.monthly&&x.monthly[i])||0),0));
-  const max=Math.max(1,...vals),w=600,h=180,p=20,step=(w-2*p)/Math.max(1,vals.length-1);
-  const points=vals.map((v,i)=>(p+i*step)+','+(h-p-(v/max)*(h-2*p))).join(' ');
-  el.className='chartplaceholder livechart';el.innerHTML='<svg viewBox="0 0 600 180" role="img" aria-label="Tren realisasi bulanan"><polyline points="'+points+'" fill="none" stroke="#00a8a0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'+vals.map((v,i)=>'<circle cx="'+(p+i*step)+'" cy="'+(h-p-(v/max)*(h-2*p))+'" r="4" fill="#a6e900"/>').join('')+'</svg><div class="monthlabels">'+months.map(m=>'<span>'+esc(m.slice(0,3))+'</span>').join('')+'</div>';
+  const max=Math.max(1,...vals);
+  const cx=250,cy=190,r=126;
+  const point=(index,value,scale=1)=>{
+    const angle=(-Math.PI/2)+(Math.PI*2*index/12);
+    const radius=r*scale;
+    return [cx+Math.cos(angle)*radius,cy+Math.sin(angle)*radius];
+  };
+  const rings=[.25,.5,.75,1].map(scale=>{
+    const pts=months.map((m,i)=>point(i,max*scale/max,scale).join(',')).join(' ');
+    return '<polygon points="'+pts+'" fill="none" stroke="#dcebe8" stroke-width="1"/>';
+  }).join('');
+  const axes=months.map((m,i)=>{
+    const p=point(i,1,1);
+    const label=point(i,1,1.19);
+    const anchor=label[0]<cx-12?'end':(label[0]>cx+12?'start':'middle');
+    return '<line x1="'+cx+'" y1="'+cy+'" x2="'+p[0]+'" y2="'+p[1]+'" stroke="#e4efed" stroke-width="1"/><text x="'+label[0]+'" y="'+(label[1]+4)+'" text-anchor="'+anchor+'" font-size="11" fill="#6f858b">'+esc((m||'').slice(0,3))+'</text>';
+  }).join('');
+  const dataPoints=vals.map((v,i)=>point(i,v/max, v/max)).map(p=>p.join(',')).join(' ');
+  const dots=vals.map((v,i)=>{
+    const p=point(i,v/max,v/max);
+    return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4" fill="#00a99b" stroke="#fff" stroke-width="2"><title>'+esc(months[i])+': '+fmt(v)+'</title></circle>';
+  }).join('');
+  const total=vals.reduce((a,v)=>a+v,0);
+  el.className='chartplaceholder radar-chart';
+  el.innerHTML='<div class="radar-wrap"><svg viewBox="0 0 500 390" role="img" aria-label="Diagram laba-laba pola realisasi bulanan" preserveAspectRatio="xMidYMid meet">'+rings+axes+'<polygon points="'+dataPoints+'" fill="rgba(0,185,195,.18)" stroke="#00a99b" stroke-width="3" stroke-linejoin="round"/>'+dots+'<circle cx="'+cx+'" cy="'+cy+'" r="3" fill="#00a99b"/></svg></div><div class="radar-legend"><span><i></i>Realisasi per bulan</span><b>Total tahunan: '+fmt(total)+'</b></div>';
 }
 function openInput(kode){go('input');const s=document.querySelector('#input select[data-indicator]');if(s){s.value=kode;s.dispatchEvent(new Event('change'));}updateEntryPreview();}
 
