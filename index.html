@@ -33,7 +33,7 @@ body.menu-open:after{content:'';display:none}
 @media(max-width:950px){.content{padding:22px}.topbar{padding:0 22px}}
 @media(max-width:680px){body.menu-open:after{display:block;position:fixed;inset:0;background:rgba(9,35,48,.32);z-index:4}.content{padding:16px 13px 30px}.sidebar{box-shadow:15px 0 35px rgba(14,54,70,.16)}.topbar{padding:0 14px}.welcome{padding:23px 19px}.welcome h1{font-size:21px}.stats{gap:9px}.stat{padding:14px}.stat strong{font-size:22px}.grid2{gap:12px}.panel{padding:16px}.chartplaceholder{height:190px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
-</style></head><body>
+.livechart{display:block;height:auto;min-height:205px;padding:12px 14px;overflow:auto}.bars{display:grid;gap:9px;width:100%}.barrow{display:grid;grid-template-columns:minmax(95px,1.2fr) 2fr 55px;align-items:center;gap:9px;font:9px Poppins;color:#617b82}.barrow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.barrow b{text-align:right;color:#176b63;font-size:9px}.track{height:8px;background:#edf4ef;border-radius:10px;overflow:hidden}.track i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#00b9c3,#00a83b,#a6e900)}.livechart svg{width:100%;min-width:420px;height:175px}.monthlabels{display:flex;justify-content:space-between;gap:4px;color:#82979a;font:8px Poppins}.tablewrap b{font-weight:600;color:#315466}@media(max-width:680px){.barrow{grid-template-columns:minmax(80px,1fr) 1.2fr 45px;gap:6px}}\n</style></head><body>
 <div class="shell"><aside class="sidebar" id="sidebar"><div class="brand"><div class="mark">✚</div><div><b>SPM LENSA</b><small>UPT PUSKESMAS LENDAH I</small></div></div>
 <div class="navlabel">MENU UTAMA</div><nav class="nav">
 <button class="active" data-page="dashboard"><span class="ic">⌂</span>Dashboard</button>
@@ -50,8 +50,8 @@ body.menu-open:after{content:'';display:none}
 <div class="grid2"><div class="panel"><div class="panelhead"><h3>CAPAIAN PER INDIKATOR</h3><span class="hint">Visualisasi tahunan</span></div><div class="chartplaceholder"><span>▥</span><b>Grafik capaian akan ditampilkan di sini</b><small>Menunggu integrasi data indikator</small></div></div><div class="panel"><div class="panelhead"><h3>TREN REALISASI BULANAN</h3><span class="hint">Januari – Desember</span></div><div class="chartplaceholder"><span>⌁</span><b>Grafik tren bulanan</b><small>Data bulanan akan terhubung pada tahap berikutnya</small></div></div></div>
 <div class="panel tablepanel"><div class="panelhead"><h3>REKAPITULASI INDIKATOR SPM</h3><span class="badge">12 INDIKATOR · DATA MENYUSUL</span></div><div class="tablewrap"><table><thead><tr><th>NO</th><th>INDIKATOR</th><th>TARGET</th><th>REALISASI</th><th>CAPAIAN</th><th>STATUS</th></tr></thead><tbody><tr><td colspan="6" class="emptyrow">Data indikator akan ditampilkan setelah integrasi spreadsheet.</td></tr></tbody></table></div></div></section>
 <section id="indikator" class="view hidden"><div class="pagehead"><div><h2>Data Indikator SPM</h2><p>Daftar indikator, target, metode perhitungan, dan realisasi.</p></div><button class="btn light">＋ Tambah indikator</button></div><div class="panel"><div class="toolbar"><input class="search" placeholder="Cari nama indikator..."><select class="select"><option>Semua kategori</option></select><select class="select"><option>Tahun 2026</option></select></div><div class="tablewrap"><table><thead><tr><th>KODE</th><th>NAMA INDIKATOR</th><th>KATEGORI</th><th>TARGET</th><th>CAPAIAN</th><th>AKSI</th></tr></thead><tbody><tr><td colspan="6" class="emptyrow">Daftar indikator akan dimuat dari database.</td></tr></tbody></table></div></div></section>
-<section id="input" class="view hidden"><div class="pagehead"><div><h2>Input Realisasi Bulanan</h2><p>Pencatatan dan pembaruan capaian indikator setiap bulan.</p></div></div><div class="panel"><div class="notice">Form ini merupakan pratinjau antarmuka. Penyimpanan data akan diaktifkan setelah integrasi backend.</div><div class="formgrid"><div class="field wide"><label>INDIKATOR SPM</label><select><option>Pilih indikator...</option></select></div><div class="field"><label>PERIODE BULAN</label><select><option>Pilih bulan...</option><option>Januari</option><option>Februari</option><option>Maret</option><option>April</option><option>Mei</option><option>Juni</option><option>Juli</option><option>Agustus</option><option>September</option><option>Oktober</option><option>November</option><option>Desember</option></select></div><div class="field"><label>TAHUN</label><select><option>2026</option></select></div><div class="field"><label>JUMLAH REALISASI</label><input type="number" placeholder="Masukkan jumlah realisasi"></div><div class="field"><label>TANGGAL PEMUTAKHIRAN</label><input type="date"></div><div class="field wide"><label>KETERANGAN</label><textarea placeholder="Tambahkan keterangan jika diperlukan..."></textarea></div><div class="wide"><button class="btn" disabled>Simpan Realisasi · Menunggu Integrasi</button></div></div></div></section>
-<section id="analisis" class="view hidden"><div class="pagehead"><div><h2>Analisis & Rencana Tindak Lanjut</h2><p>Dokumentasi evaluasi dan rencana perbaikan setiap indikator.</p></div></div><div class="panel"><div class="notice">Struktur halaman siap. Data analisis dan RTL akan dihubungkan dari spreadsheet.</div><div class="formgrid"><div class="field wide"><label>PILIH INDIKATOR</label><select><option>Pilih indikator...</option></select></div><div class="field"><label>ANALISIS CAPAIAN</label><textarea placeholder="Uraikan analisis capaian..."></textarea></div><div class="field"><label>RENCANA TINDAK LANJUT</label><textarea placeholder="Uraikan rencana tindak lanjut..."></textarea></div></div></div></section>
+<section id="input" class="view hidden"><div class="pagehead"><div><h2>Input Realisasi Bulanan</h2><p>Pencatatan dan pembaruan capaian indikator setiap bulan.</p></div></div><div class="panel"><div class="notice">Form ini merupakan pratinjau antarmuka. Penyimpanan data akan diaktifkan setelah integrasi backend.</div><div class="formgrid"><div class="field wide"><label>INDIKATOR SPM</label><select data-indicator><option>Pilih indikator...</option></select></div><div class="field"><label>PERIODE BULAN</label><select><option>Pilih bulan...</option><option>Januari</option><option>Februari</option><option>Maret</option><option>April</option><option>Mei</option><option>Juni</option><option>Juli</option><option>Agustus</option><option>September</option><option>Oktober</option><option>November</option><option>Desember</option></select></div><div class="field"><label>TAHUN</label><select><option>2026</option></select></div><div class="field"><label>JUMLAH REALISASI</label><input type="number" placeholder="Masukkan jumlah realisasi"></div><div class="field"><label>TANGGAL PEMUTAKHIRAN</label><input type="date"></div><div class="field wide"><label>KETERANGAN</label><textarea placeholder="Tambahkan keterangan jika diperlukan..."></textarea></div><div class="wide"><button class="btn" disabled>Simpan Realisasi · Menunggu Integrasi</button></div></div></div></section>
+<section id="analisis" class="view hidden"><div class="pagehead"><div><h2>Analisis & Rencana Tindak Lanjut</h2><p>Dokumentasi evaluasi dan rencana perbaikan setiap indikator.</p></div></div><div class="panel"><div class="notice">Struktur halaman siap. Data analisis dan RTL akan dihubungkan dari spreadsheet.</div><div class="formgrid"><div class="field wide"><label>PILIH INDIKATOR</label><select data-indicator><option>Pilih indikator...</option></select></div><div class="field"><label>ANALISIS CAPAIAN</label><textarea placeholder="Uraikan analisis capaian..."></textarea></div><div class="field"><label>RENCANA TINDAK LANJUT</label><textarea placeholder="Uraikan rencana tindak lanjut..."></textarea></div></div></div></section>
 <section id="laporan" class="view hidden"><div class="pagehead"><div><h2>Laporan SPM</h2><p>Rekapitulasi capaian berdasarkan periode pelaporan.</p></div></div><div class="panel"><div class="notice">Pusat laporan disiapkan. Ekspor Excel/PDF akan diaktifkan setelah data terintegrasi.</div><div class="formgrid"><div class="field"><label>TAHUN</label><select><option>2026</option></select></div><div class="field"><label>PERIODE</label><select><option>Januari – Desember</option></select></div><div class="wide"><button class="btn" disabled>Unduh Laporan · Segera tersedia</button></div></div></div></section>
 <section id="panduan" class="view hidden"><div class="pagehead"><div><h2>Panduan Penggunaan</h2><p>Petunjuk singkat penggunaan aplikasi SPM LENSA.</p></div></div><div class="panel"><h3>ALUR PENGGUNAAN</h3><p style="font-size:11px;line-height:2;color:#6e828c">1. Dashboard untuk melihat ringkasan capaian.<br>2. Data Indikator untuk meninjau daftar dan target indikator.<br>3. Input Realisasi untuk memperbarui data bulanan.<br>4. Analisis & RTL untuk mencatat evaluasi dan rencana tindak lanjut.<br>5. Laporan untuk melihat dan mengunduh rekapitulasi.</p></div></section>
 <div class="footer">SPM LENSA · UPT PUSKESMAS LENDAH I · SISTEM MONITORING STANDAR PELAYANAN MINIMAL</div></div></div></div>
@@ -61,4 +61,63 @@ function go(id){pages.forEach(p=>p.classList.toggle('hidden',p.id!==id));nav.for
 nav.forEach(n=>n.addEventListener('click',()=>go(n.dataset.page)));
 document.getElementById('mobilemenu').addEventListener('click',()=>{sidebar.classList.toggle('open');document.body.classList.toggle('menu-open',sidebar.classList.contains('open'));});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){sidebar.classList.remove('open');document.body.classList.remove('menu-open');}});
+
+/* SPM LENSA DATA API — read-only integration */
+const SPM_API_URL='https://script.google.com/macros/s/AKfycbxdfB-2Xwr0v_P0EwCfaKyOfnqBWdKgHvM_-jpe-6cBenjI-lLk6TQylSvrCpuhVnS3/exec';
+let SPM_DATA=null;
+function loadSPMData(){
+  const tag=document.createElement('script');
+  const cb='spmCallback_'+Date.now();
+  const timer=setTimeout(()=>{cleanup();showApiState(false,'Koneksi data belum berhasil. Periksa deployment API Apps Script.');},15000);
+  function cleanup(){clearTimeout(timer);delete window[cb];if(tag.parentNode)tag.parentNode.removeChild(tag);}
+  window[cb]=data=>{cleanup();if(!data||!data.success){showApiState(false,'Data tidak dapat dibaca dari database.');return;}SPM_DATA=data;renderSPM(data);showApiState(true,'Data berhasil dimuat dari database SPM 2026');};
+  tag.onerror=()=>{cleanup();showApiState(false,'Gagal menghubungi API. Deployment Apps Script perlu diperbarui.');};
+  tag.src=SPM_API_URL+'?action=data&callback='+cb+'&_='+Date.now();
+  document.head.appendChild(tag);
+}
+function showApiState(ok,msg){
+  let el=document.getElementById('api-state');
+  if(!el){el=document.createElement('div');el.id='api-state';el.style.cssText='margin:12px 0;padding:10px 13px;border-radius:10px;font:10px Poppins;border:1px solid';document.querySelector('.welcome').after(el);}
+  el.textContent=(ok?'● ':'● ')+msg;
+  el.style.background=ok?'#effaf2':'#fff8e9';el.style.color=ok?'#16834b':'#946b1b';el.style.borderColor=ok?'#d4efdd':'#f2e4bf';
+}
+function fmt(n){return Number(n||0).toLocaleString('id-ID',{maximumFractionDigits:1});}
+function pct(n){return fmt(n)+'%';}
+function renderSPM(data){
+  const items=data.items||[],months=data.months||[];
+  const total=items.reduce((a,x)=>a+(Number(x.total)||0),0);
+  const avg=items.length?items.reduce((a,x)=>a+(Number(x.persentase)||0),0)/items.length:0;
+  const met=items.filter(x=>Number(x.persentase)>=100).length;
+  const stats=document.querySelectorAll('#dashboard .stat strong');
+  [items.length,fmt(total),pct(avg),met].forEach((v,i)=>{if(stats[i])stats[i].textContent=v;});
+  const dashBody=document.querySelector('#dashboard .tablepanel tbody');
+  if(dashBody)dashBody.innerHTML=items.map((x,i)=>'<tr><td>'+(i+1)+'</td><td><b>'+esc(x.indikator)+'</b></td><td>'+fmt(x.target)+'</td><td>'+fmt(x.total)+'</td><td>'+pct(x.persentase)+'</td><td><span class="badge">'+(Number(x.persentase)>=100?'Memenuhi':'Belum')+'</span></td></tr>').join('');
+  const badge=document.querySelector('#dashboard .tablepanel .badge');
+  if(badge)badge.textContent=items.length+' INDIKATOR · DATA 2026';
+  const indBody=document.querySelector('#indikator tbody');
+  if(indBody)indBody.innerHTML=items.map(x=>'<tr><td>'+esc(x.kode)+'</td><td><b>'+esc(x.indikator)+'</b></td><td>'+esc(x.metode)+'</td><td>'+fmt(x.target)+'</td><td>'+pct(x.persentase)+'</td><td><button class="btn light" onclick="openInput(\''+escAttr(x.kode)+'\')">Input</button></td></tr>').join('');
+  fillSelects(items,months);
+  drawIndicatorChart(items);
+  drawMonthlyChart(items,months);
+}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function escAttr(s){return String(s||'').replace(/[^a-zA-Z0-9_-]/g,'');}
+function fillSelects(items,months){
+  document.querySelectorAll('#input select[data-indicator],#analisis select[data-indicator]').forEach(sel=>{sel.innerHTML='<option value="">Pilih indikator...</option>'+items.map(x=>'<option value="'+escAttr(x.kode)+'">'+esc(x.indikator)+'</option>').join('');});
+}
+function drawIndicatorChart(items){
+  const el=document.querySelector('#dashboard .grid2 .chartplaceholder');if(!el)return;
+  const rows=items.slice(0,12),max=Math.max(100,...rows.map(x=>Number(x.persentase)||0));
+  el.className='chartplaceholder livechart';el.innerHTML='<div class="bars">'+rows.map(x=>'<div class="barrow"><span title="'+esc(x.indikator)+'">'+esc(x.indikator)+'</span><div class="track"><i style="width:'+Math.min(100,(Number(x.persentase)||0)/max*100)+'%"></i></div><b>'+pct(x.persentase)+'</b></div>').join('')+'</div>';
+}
+function drawMonthlyChart(items,months){
+  const el=document.querySelectorAll('#dashboard .grid2 .chartplaceholder')[1];if(!el)return;
+  const vals=months.map((m,i)=>items.reduce((a,x)=>a+(Number(x.monthly&&x.monthly[i])||0),0));
+  const max=Math.max(1,...vals),w=600,h=180,p=20,step=(w-2*p)/Math.max(1,vals.length-1);
+  const points=vals.map((v,i)=>(p+i*step)+','+(h-p-(v/max)*(h-2*p))).join(' ');
+  el.className='chartplaceholder livechart';el.innerHTML='<svg viewBox="0 0 600 180" role="img" aria-label="Tren realisasi bulanan"><polyline points="'+points+'" fill="none" stroke="#00a8a0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'+vals.map((v,i)=>'<circle cx="'+(p+i*step)+'" cy="'+(h-p-(v/max)*(h-2*p))+'" r="4" fill="#a6e900"/>').join('')+'</svg><div class="monthlabels">'+months.map(m=>'<span>'+esc(m.slice(0,3))+'</span>').join('')+'</div>';
+}
+function openInput(kode){go('input');const s=document.querySelector('#input select[data-indicator]');if(s)s.value=kode;}
+
+loadSPMData();
 </script></body></html>
