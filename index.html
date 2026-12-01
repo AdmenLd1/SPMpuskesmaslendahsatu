@@ -269,8 +269,8 @@ function updateEntryPreview(){
  const item=(SPM_DATA?.items||[]).find(x=>String(x.kode)===String(code));
  const summary=document.getElementById('entry-summary'),save=document.getElementById('entry-save'),feedback=document.getElementById('entry-feedback');
  if(item){const p=Math.max(0,Number(item.persentase)||0);summary.className='summary-data';summary.innerHTML='<small>'+esc(item.metode||'INDIKATOR')+'</small><strong>'+esc(item.indikator)+'</strong><small>Target tahunan: <b>'+fmt(item.target)+'</b> · Realisasi saat ini: <b>'+fmt(item.total)+'</b></small><div class="progress"><i style="width:'+Math.min(100,p)+'%"></i></div><small>Capaian saat ini: <b>'+pct(p)+'</b></small>';}else{summary.className='summary-empty';summary.innerHTML='<span>◎</span><b>Belum ada indikator</b><small>Pilih indikator untuk melihat target dan capaian.</small>';}
- save.disabled=true;
- feedback.textContent=selectedYear!==2026?'Data historis '+selectedYear+' ditampilkan sebagai arsip dan tidak dapat diubah.':(code&&month?'Paket input siap diisi. Koneksi penyimpanan belum diaktifkan.':'Pilih indikator dan bulan untuk memulai input.');
+ save.disabled=selectedYear!==2026||!(code&&month&&value!==''&&Number.isFinite(Number(value))&&Number(value)>=0)||spmSavePending;
+ feedback.textContent=selectedYear!==2026?'Data historis '+selectedYear+' ditampilkan sebagai arsip dan tidak dapat diubah.':(code&&month?'Paket input siap disimpan. Periksa kembali sebelum menekan tombol.':'Pilih indikator, bulan, dan isi realisasi untuk memulai input.');
 }
 ['entry-indicator','entry-month','entry-value','entry-analysis','entry-rtl'].forEach(id=>document.getElementById(id)?.addEventListener('input',updateEntryPreview));
 document.getElementById('entry-indicator')?.addEventListener('change',()=>{
@@ -280,7 +280,44 @@ document.getElementById('entry-indicator')?.addEventListener('change',()=>{
  updateEntryPreview();
 });
 document.getElementById('entry-reset')?.addEventListener('click',()=>{['entry-indicator','entry-month','entry-value','entry-note','entry-analysis','entry-rtl'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});updateEntryPreview();});
-document.getElementById('entry-save')?.addEventListener('click',()=>{const f=document.getElementById('entry-feedback');f.textContent='Form sudah siap. Penyimpanan lintas domain akan diaktifkan setelah endpoint tulis API dipasang dan diuji.';});
+// Penyimpanan lintas domain melalui form POST tersembunyi ke Apps Script.
+let spmSavePending=false;
+let spmSaveFrame=null;
+function submitSPMSave(payload){
+ if(spmSavePending)return;
+ spmSavePending=true;
+ const btn=document.getElementById('entry-save'),feedback=document.getElementById('entry-feedback');
+ btn.disabled=true;btn.textContent='Menyimpan...';feedback.textContent='Mengirim data ke database...';
+ if(!spmSaveFrame){
+   spmSaveFrame=document.createElement('iframe');spmSaveFrame.name='spm-save-frame';spmSaveFrame.style.display='none';document.body.appendChild(spmSaveFrame);
+ }
+ const form=document.createElement('form');form.method='POST';form.action=SPM_API_URL;form.target='spm-save-frame';form.style.display='none';
+ const input=document.createElement('input');input.name='payload';input.value=JSON.stringify(payload);form.appendChild(input);document.body.appendChild(form);
+ form.submit();form.remove();
+}
+window.addEventListener('message',event=>{
+ if(!event.data||event.data.type!=='SPM_LENSA_SAVE'||event.source!==spmSaveFrame?.contentWindow)return;
+ spmSavePending=false;
+ const btn=document.getElementById('entry-save'),feedback=document.getElementById('entry-feedback');
+ btn.textContent='Simpan Paket Data';
+ if(event.data.result?.success){
+   feedback.textContent='Berhasil disimpan. Memuat ulang data terbaru...';
+   loadSPMData(selectedYear);
+ }else{
+   feedback.textContent='Gagal menyimpan: '+(event.data.result?.message||'Kesalahan tidak diketahui.');
+   updateEntryPreview();
+ }
+});
+document.getElementById('entry-save')?.addEventListener('click',()=>{
+ const kode=document.getElementById('entry-indicator').value;
+ const bulanKe=Number(document.getElementById('entry-month').value);
+ const realisasi=document.getElementById('entry-value').value;
+ const analisa=document.getElementById('entry-analysis').value;
+ const rtl=document.getElementById('entry-rtl').value;
+ if(selectedYear!==2026){document.getElementById('entry-feedback').textContent='Data historis hanya dapat dibaca.';return;}
+ if(!kode||!bulanKe||realisasi===''||!Number.isFinite(Number(realisasi))||Number(realisasi)<0){document.getElementById('entry-feedback').textContent='Pilih indikator, bulan, dan isi realisasi dengan angka nol atau lebih.';return;}
+ submitSPMSave({action:'saveEntry',year:2026,kode,bulanKe,realisasi,analisa,rtl});
+});
 document.getElementById('year-select')?.addEventListener('change',e=>loadSPMData(e.target.value));
 document.getElementById('indicator-year-select')?.addEventListener('change',e=>loadSPMData(e.target.value));
 document.getElementById('report-year-select')?.addEventListener('change',e=>loadSPMData(e.target.value));
