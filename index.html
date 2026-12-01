@@ -159,7 +159,7 @@ function drawMonthlyChart(items,months){
   const points=vals.map((v,i)=>(p+i*step)+','+(h-p-(v/max)*(h-2*p))).join(' ');
   el.className='chartplaceholder livechart';el.innerHTML='<svg viewBox="0 0 600 180" role="img" aria-label="Tren realisasi bulanan"><polyline points="'+points+'" fill="none" stroke="#00a8a0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'+vals.map((v,i)=>'<circle cx="'+(p+i*step)+'" cy="'+(h-p-(v/max)*(h-2*p))+'" r="4" fill="#a6e900"/>').join('')+'</svg><div class="monthlabels">'+months.map(m=>'<span>'+esc(m.slice(0,3))+'</span>').join('')+'</div>';
 }
-function openInput(kode){go('input');const s=document.querySelector('#input select[data-indicator]');if(s)s.value=kode;}
+function openInput(kode){go('input');const s=document.querySelector('#input select[data-indicator]');if(s){s.value=kode;s.dispatchEvent(new Event('change'));}updateEntryPreview();}
 
 
 function updateEntryPreview(){
