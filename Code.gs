@@ -26,6 +26,7 @@ function doPost(e) {
     const payload=JSON.parse(raw);
     if(payload.year && Number(payload.year)!==2026) throw new Error('Data historis hanya dapat dibaca, tidak dapat diubah.');
     if(payload.action==='saveEntry') result=saveEntry(payload);
+    else if(payload.action==='deleteEntry') result=deleteEntry(payload);
     else if(payload.action==='saveAnalysis') result=saveAnalysis(payload);
     else throw new Error('Aksi penyimpanan tidak dikenal.');
   } catch(err) {
@@ -230,6 +231,25 @@ function saveEntry(payload) {
     log_(ss,'SIMPAN_DATA','Indikator '+payload.kode+', bulan '+MONTHS[monthNo-1]);
     return {success:true,message:'Data berhasil disimpan.'};
   }finally{lock.releaseLock();}
+}
+function deleteEntry(payload) {
+  if(!payload || !payload.kode || !Number.isInteger(Number(payload.bulanKe)) || Number(payload.bulanKe)<1 || Number(payload.bulanKe)>12) {
+    throw new Error('Pilih indikator dan bulan yang benar.');
+  }
+  if(!['1','2','3','4','5','6','7','8','9','10','11','12'].includes(String(payload.kode))) throw new Error('Kode indikator tidak valid.');
+  const lock=LockService.getScriptLock();lock.waitLock(10000);
+  try {
+    const ss=db_(),sh=ss.getSheetByName(SHEETS.data);
+    if(!sh) throw new Error('Sheet DATA_BULANAN tidak ditemukan.');
+    const rows=sh.getLastRow()>1?sh.getDataRange().getValues():[];
+    const idx=rows.findIndex((r,i)=>i>0&&String(r[1])===String(payload.kode)&&Number(r[2])===Number(payload.bulanKe));
+    if(idx<1) throw new Error('Data realisasi tidak ditemukan.');
+    // Kosongkan nilai tanpa menghapus baris agar histori perubahan tetap terlacak.
+    sh.getRange(idx+1,5).clearContent();
+    sh.getRange(idx+1,6,1,2).setValues([[new Date(),user_()]]);
+    log_(ss,'HAPUS_DATA','Indikator '+payload.kode+', bulan '+MONTHS[Number(payload.bulanKe)-1]);
+    return {success:true,message:'Realisasi berhasil dikosongkan.'};
+  } finally { lock.releaseLock(); }
 }
 function saveNotes_(ss, kode, analisa, rtl) {
   const sh=ss.getSheetByName(SHEETS.notes), rows=sh.getLastRow()>1?sh.getDataRange().getValues():[];
