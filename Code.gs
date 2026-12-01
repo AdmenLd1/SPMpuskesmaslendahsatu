@@ -68,7 +68,7 @@ function setupSPM() {
       const kode=String(Math.round(Number(r[0])));
       for(let m=0;m<12;m++){
         const v=r[3+m];
-        if(v!=='' && v!=null) out.push([new Date(2026,m,1),kode,m+1,MONTHS[m],Number(v),new Date(),'Migrasi Sheet1']);
+        if(v!=='' && v!=null) out.push(['2026-'+kode+'-'+String(m+1).padStart(2,'0'),kode,m+1,MONTHS[m],Number(v),new Date(),'Migrasi Sheet1']);
       }
     });
     if(out.length) data.getRange(2,1,out.length,7).setValues(out);
@@ -102,23 +102,22 @@ function getAppData(year) {
   const mRows=master.getDataRange().getValues().slice(1).filter(r=>r[0]!=='' && r[0]!=null);
   const dRows=data.getLastRow()>1?data.getDataRange().getValues().slice(1):[];
   const nRows=notes.getLastRow()>1?notes.getDataRange().getValues().slice(1):[];
-  const sourceRows=source.getRange(4,2,12,18).getValues(); // B:S
+  const sourceRows=source.getRange(4,2,12,19).getValues(); // B:T: nomor, indikator, target, Jan-Des, JML, %, analisa, RTL
   const sourceByCode={};
   sourceRows.forEach(r=>{if(r[0]!==''&&r[0]!=null)sourceByCode[String(Math.round(Number(r[0])))]=r;});
   const noteByCode={};
   nRows.forEach(r=>{if(r[0]!==''&&r[0]!=null)noteByCode[String(r[0])]=r;});
 
-  // Aturan mengikuti rumus/nilai pada Sheet1 sumber, bukan menyamaratakan semua indikator.
-  // 1-7 dan 11: jumlah bulan; 8 dan 10: nilai total sumber; 9: nilai bulan ke-7;
-  // 12: total sumber manual (nilai sumber berbeda dari penjumlahan bulanan).
+  // Aturan JML disamakan dengan rumus pada tabel sumber Sheet1:
+  // Indikator 1-4: Januari-September; 5-7: seluruh bulan terisi;
+  // 8-10: capaian bulan Oktober; 11-12: jumlah seluruh bulan terisi.
   const totalRules={
-    '1':{type:'SUM'},'2':{type:'SUM'},'3':{type:'SUM'},'4':{type:'SUM'},
+    '1':{type:'SUM_RANGE',from:1,to:9},'2':{type:'SUM_RANGE',from:1,to:9},
+    '3':{type:'SUM_RANGE',from:1,to:9},'4':{type:'SUM_RANGE',from:1,to:9},
     '5':{type:'SUM'},'6':{type:'SUM'},'7':{type:'SUM'},
-    '8':{type:'SOURCE'},'9':{type:'MONTH',month:7},'10':{type:'SOURCE'},
-    '11':{type:'SUM'},'12':{type:'SOURCE'}
+    '8':{type:'MONTH',month:10},'9':{type:'MONTH',month:10},
+    '10':{type:'MONTH',month:10},'11':{type:'SUM'},'12':{type:'SUM'}
   };
-  // Persentase 1-4 dan 10 adalah angka sumber tetap; lainnya mengikuti total/target.
-  const fixedPercentCodes={'1':true,'2':true,'3':true,'4':true,'10':true};
 
   const items=mRows.map(r=>{
     const kode=String(r[0]);
@@ -140,24 +139,19 @@ function getAppData(year) {
     const rule=totalRules[kode]||{type:'SUM'};
     let total=0;
     if(rule.type==='SUM') total=monthly.reduce((a,v)=>a+(v==null?0:Number(v)||0),0);
+    else if(rule.type==='SUM_RANGE') total=monthly.slice(rule.from-1,rule.to).reduce((a,v)=>a+(v==null?0:Number(v)||0),0);
     else if(rule.type==='MONTH') total=Number(monthly[rule.month-1])||0;
-    else total=(src[15]===''||src[15]==null)?0:Number(src[15])||0;
+    else total=0;
 
     const target=Number(r[2])||0;
-    let percent;
-    if(fixedPercentCodes[kode]){
-      const raw=src[16];
-      percent=(raw===''||raw==null)?(target?total/target*100:0):(Number(raw)<=1?Number(raw)*100:Number(raw));
-    } else {
-      percent=target?total/target*100:0;
-    }
+    const percent=target?total/target*100:0;
     const note=noteByCode[kode];
     return {
       kode,indikator:String(r[1]),target,metode:String(r[3]||''),
       monthly,total,persentase:percent,
       analisa:note?String(note[1]||''):String(src[17]||''),
       rtl:note?String(note[2]||''):String(src[18]||''),
-      totalRule:rule.type,percentRule:fixedPercentCodes[kode]?'SOURCE_FIXED':'FROM_TOTAL'
+      totalRule:rule.type,percentRule:'FROM_TOTAL'
     };
   });
   return {year:selectedYear,years:[2018,2019,2020,2021,2022,2023,2024,2025,2026],
@@ -205,7 +199,7 @@ function saveEntry(payload) {
     const rows=sh.getLastRow()>1?sh.getDataRange().getValues():[];
     const idx=rows.findIndex((r,i)=>i>0&&String(r[1])===String(payload.kode)&&Number(r[2])===Number(payload.bulanKe));
     const monthNo=Number(payload.bulanKe);
-    const record=[new Date(2026,monthNo-1,1),String(payload.kode),monthNo,MONTHS[monthNo-1],value,new Date(),user_()];
+    const record=['2026-'+String(payload.kode)+'-'+String(monthNo).padStart(2,'0'),String(payload.kode),monthNo,MONTHS[monthNo-1],value,new Date(),user_()];
     if(idx>0)sh.getRange(idx+1,1,1,7).setValues([record]);else sh.appendRow(record);
     saveNotes_(ss,payload.kode,payload.analisa,payload.rtl);
     log_(ss,'SIMPAN_DATA','Indikator '+payload.kode+', bulan '+MONTHS[monthNo-1]);
