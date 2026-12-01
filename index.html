@@ -50,20 +50,25 @@ body{font-size:14px}.nav button{font-size:14px}.nav button .ic{font-size:18px}.n
 <div class="sidebottom"><b>SPM LENSA · 2026</b>Monitoring Standar Pelayanan Minimal<br>UPT Puskesmas Lendah I</div></aside>
 <div class="main"><header class="topbar"><div class="topleft"><button class="mobilemenu" id="mobilemenu">☰</button><div class="crumb">Aplikasi / <b id="crumb">Dashboard</b></div></div><div class="user"><div class="avatar">L</div><span>UPT Puskesmas Lendah I</span></div></header>
 <div class="content"><section class="welcome"><div class="eyebrow">SISTEM MONITORING KINERJA</div><h1>Standar Pelayanan Minimal</h1><p>Monitoring, evaluasi, dan pemantauan capaian indikator SPM UPT Puskesmas Lendah I dalam satu dashboard terintegrasi.</p><div class="welcome-tag">● UI PREVIEW · DATA MENYUSUL</div></section>
-<section id="dashboard" class="view"><div class="pagehead"><div><h2>Ringkasan Kinerja</h2><p>Gambaran umum capaian indikator Standar Pelayanan Minimal.</p></div><select class="period"><option>Periode Tahun 2026</option></select></div>
+<section id="dashboard" class="view"><div class="pagehead"><div><h2>Ringkasan Kinerja</h2><p>Gambaran umum capaian indikator Standar Pelayanan Minimal.</p></div><select class="period" id="year-select" aria-label="Pilih tahun data">
+<option value="2026" selected>Periode Tahun 2026</option>
+<option value="2025">Periode Tahun 2025</option><option value="2024">Periode Tahun 2024</option>
+<option value="2023">Periode Tahun 2023</option><option value="2022">Periode Tahun 2022</option>
+<option value="2021">Periode Tahun 2021</option><option value="2020">Periode Tahun 2020</option>
+<option value="2019">Periode Tahun 2019</option><option value="2018">Periode Tahun 2018</option></select></div>
 <div class="stats"><div class="stat"><div class="label">Total Indikator</div><strong>—</strong><small>Indikator SPM aktif</small><span class="sicon">▦</span></div><div class="stat"><div class="label">Total Realisasi</div><strong>—</strong><small>Akumulasi realisasi</small><span class="sicon">↗</span></div><div class="stat"><div class="label">Rata-rata Capaian</div><strong>—</strong><small>Persentase capaian</small><span class="sicon">◉</span></div><div class="stat"><div class="label">Capaian ≥ 100%</div><strong>—</strong><small>Indikator memenuhi target</small><span class="sicon">✓</span></div></div>
 <div class="grid2"><div class="panel"><div class="panelhead"><h3>CAPAIAN PER INDIKATOR</h3><span class="hint">Visualisasi tahunan</span></div><div class="chartplaceholder"><span>▥</span><b>Grafik capaian akan ditampilkan di sini</b><small>Menunggu integrasi data indikator</small></div></div><div class="panel"><div class="panelhead"><h3>TREN REALISASI BULANAN</h3><span class="hint">Januari – Desember</span></div><div class="chartplaceholder"><span>⌁</span><b>Grafik tren bulanan</b><small>Data bulanan akan terhubung pada tahap berikutnya</small></div></div></div>
 <div class="panel tablepanel"><div class="panelhead"><h3>REKAPITULASI INDIKATOR SPM</h3><span class="badge">12 INDIKATOR · DATA MENYUSUL</span></div><div class="tablewrap"><table><thead><tr><th>NO</th><th>INDIKATOR</th><th>TARGET</th><th>REALISASI</th><th>CAPAIAN</th><th>STATUS</th></tr></thead><tbody><tr><td colspan="6" class="emptyrow">Data indikator akan ditampilkan setelah integrasi spreadsheet.</td></tr></tbody></table></div></div></section>
-<section id="indikator" class="view hidden"><div class="pagehead"><div><h2>Data Indikator SPM</h2><p>Daftar indikator, target, metode perhitungan, dan realisasi.</p></div><button class="btn light">＋ Tambah indikator</button></div><div class="panel"><div class="toolbar"><input class="search" placeholder="Cari nama indikator..."><select class="select"><option>Semua kategori</option></select><select class="select"><option>Tahun 2026</option></select></div><div class="tablewrap"><table><thead><tr><th>KODE</th><th>NAMA INDIKATOR</th><th>KATEGORI</th><th>TARGET</th><th>CAPAIAN</th><th>AKSI</th></tr></thead><tbody><tr><td colspan="6" class="emptyrow">Daftar indikator akan dimuat dari database.</td></tr></tbody></table></div></div></section>
+<section id="indikator" class="view hidden"><div class="pagehead"><div><h2>Data Indikator SPM</h2><p>Daftar indikator, target, metode perhitungan, dan realisasi.</p></div><button class="btn light">＋ Tambah indikator</button></div><div class="panel"><div class="toolbar"><input class="search" placeholder="Cari nama indikator..."><select class="select"><option>Semua kategori</option></select><select class="select" id="indicator-year-select"><option value="2026">Tahun 2026</option><option value="2025">Tahun 2025</option><option value="2024">Tahun 2024</option><option value="2023">Tahun 2023</option><option value="2022">Tahun 2022</option><option value="2021">Tahun 2021</option><option value="2020">Tahun 2020</option><option value="2019">Tahun 2019</option><option value="2018">Tahun 2018</option></select></div><div class="tablewrap"><table><thead><tr><th>KODE</th><th>NAMA INDIKATOR</th><th>KATEGORI</th><th>TARGET</th><th>CAPAIAN</th><th>AKSI</th></tr></thead><tbody><tr><td colspan="6" class="emptyrow">Daftar indikator akan dimuat dari database.</td></tr></tbody></table></div></div></section>
 <section id="input" class="view hidden">
-<div class="pagehead"><div><h2>Input, Analisis & RTL</h2><p>Pengisian realisasi, analisis capaian, dan rencana tindak lanjut dalam satu alur kerja.</p></div><span class="badge">INPUT BULANAN 2026</span></div>
+<div class="pagehead"><div><h2>Input, Analisis & RTL</h2><p>Pengisian realisasi, analisis capaian, dan rencana tindak lanjut dalam satu alur kerja.</p></div><span class="badge" id="input-year-badge">INPUT BULANAN 2026</span></div>
 <div class="entry-layout">
 <div class="panel entry-main">
 <div class="entry-step"><span>01</span><div><b>Pilih indikator dan periode</b><small>Tentukan indikator yang akan diperbarui.</small></div></div>
 <div class="formgrid">
 <div class="field wide"><label>INDIKATOR SPM</label><select id="entry-indicator" data-indicator><option value="">Pilih indikator...</option></select></div>
 <div class="field"><label>BULAN PELAPORAN</label><select id="entry-month"><option value="">Pilih bulan</option><option value="1">Januari</option><option value="2">Februari</option><option value="3">Maret</option><option value="4">April</option><option value="5">Mei</option><option value="6">Juni</option><option value="7">Juli</option><option value="8">Agustus</option><option value="9">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option></select></div>
-<div class="field"><label>TAHUN</label><input value="2026" readonly></div>
+<div class="field"><label>TAHUN</label><input id="entry-year" value="2026" readonly></div>
 </div>
 <div class="entry-step second"><span>02</span><div><b>Masukkan realisasi</b><small>Gunakan angka sesuai laporan sumber. Kosongkan bila belum ada pelaporan.</small></div></div>
 <div class="field"><label>JUMLAH REALISASI</label><div class="number-input"><input id="entry-value" type="number" min="0" step="1" placeholder="Contoh: 125"><span>orang / sasaran</span></div></div>
@@ -80,7 +85,7 @@ body{font-size:14px}.nav button{font-size:14px}.nav button .ic{font-size:18px}.n
 <div class="panel quick-guide"><h3>ALUR INPUT</h3><ul><li>Pilih indikator SPM.</li><li>Pilih bulan pelaporan.</li><li>Masukkan angka realisasi.</li><li>Periksa kembali sebelum disimpan.</li></ul><div class="notice">Input ini disiapkan untuk satu indikator dan satu bulan per penyimpanan agar data tidak tertukar.</div></div>
 </aside></div>
 </section>
-<section id="laporan" class="view hidden"><div class="pagehead"><div><h2>Laporan SPM</h2><p>Rekapitulasi capaian berdasarkan periode pelaporan.</p></div></div><div class="panel"><div class="notice">Pusat laporan disiapkan. Ekspor Excel/PDF akan diaktifkan setelah data terintegrasi.</div><div class="formgrid"><div class="field"><label>TAHUN</label><select><option>2026</option></select></div><div class="field"><label>PERIODE</label><select><option>Januari – Desember</option></select></div><div class="wide"><button class="btn" disabled>Unduh Laporan · Segera tersedia</button></div></div></div></section>
+<section id="laporan" class="view hidden"><div class="pagehead"><div><h2>Laporan SPM</h2><p>Rekapitulasi capaian berdasarkan periode pelaporan.</p></div></div><div class="panel"><div class="notice">Pusat laporan disiapkan. Ekspor Excel/PDF akan diaktifkan setelah data terintegrasi.</div><div class="formgrid"><div class="field"><label>TAHUN</label><select id="report-year-select"><option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option><option value="2023">2023</option><option value="2022">2022</option><option value="2021">2021</option><option value="2020">2020</option><option value="2019">2019</option><option value="2018">2018</option></select></div><div class="field"><label>PERIODE</label><select><option>Januari – Desember</option></select></div><div class="wide"><button class="btn" disabled>Unduh Laporan · Segera tersedia</button></div></div></div></section>
 <section id="panduan" class="view hidden"><div class="pagehead"><div><h2>Panduan Penggunaan</h2><p>Petunjuk singkat penggunaan aplikasi SPM LENSA.</p></div></div><div class="panel"><h3>ALUR PENGGUNAAN</h3><p style="font-size:11px;line-height:2;color:#6e828c">1. Dashboard untuk melihat ringkasan capaian.<br>2. Data Indikator untuk meninjau daftar dan target indikator.<br>3. Input Realisasi untuk memperbarui data bulanan.<br>4. Input, Analisis & RTL untuk mencatat realisasi, evaluasi, dan rencana tindak lanjut.<br>5. Laporan untuk melihat dan mengunduh rekapitulasi.</p></div></section>
 <div class="footer">SPM LENSA · UPT PUSKESMAS LENDAH I · SISTEM MONITORING STANDAR PELAYANAN MINIMAL</div></div></div></div>
 <script>
@@ -93,14 +98,19 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){sidebar.classList.r
 /* SPM LENSA DATA API — read-only integration */
 const SPM_API_URL='https://script.google.com/macros/s/AKfycbxdfB-2Xwr0v_P0EwCfaKyOfnqBWdKgHvM_-jpe-6cBenjI-lLk6TQylSvrCpuhVnS3/exec';
 let SPM_DATA=null;
-function loadSPMData(){
+let selectedYear=2026;
+function loadSPMData(year=selectedYear){
+  selectedYear=Number(year)||2026;
+  const yearInput=document.getElementById('entry-year');if(yearInput)yearInput.value=selectedYear;
+  const inputBadge=document.getElementById('input-year-badge');if(inputBadge)inputBadge.textContent='INPUT BULANAN '+selectedYear;
+  ['year-select','indicator-year-select','report-year-select'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=String(selectedYear);});
   const tag=document.createElement('script');
   const cb='spmCallback_'+Date.now();
   const timer=setTimeout(()=>{cleanup();showApiState(false,'Koneksi data belum berhasil. Periksa deployment API Apps Script.');},15000);
   function cleanup(){clearTimeout(timer);delete window[cb];if(tag.parentNode)tag.parentNode.removeChild(tag);}
-  window[cb]=data=>{cleanup();if(!data||!data.success){showApiState(false,'Data tidak dapat dibaca dari database.');return;}SPM_DATA=data;renderSPM(data);showApiState(true,'Data berhasil dimuat dari database SPM 2026');};
+  window[cb]=data=>{cleanup();if(!data||!data.success){showApiState(false,'Data tidak dapat dibaca dari database.');return;}SPM_DATA=data;renderSPM(data);showApiState(true,'Data SPM tahun '+selectedYear+' berhasil dimuat'+(data.historical?' dari arsip historis.':' dari database aktif.'));};
   tag.onerror=()=>{cleanup();showApiState(false,'Gagal menghubungi API. Deployment Apps Script perlu diperbarui.');};
-  tag.src=SPM_API_URL+'?action=data&callback='+cb+'&_='+Date.now();
+  tag.src=SPM_API_URL+'?action=data&year='+encodeURIComponent(selectedYear)+'&callback='+cb+'&_='+Date.now();
   document.head.appendChild(tag);
 }
 function showApiState(ok,msg){
@@ -113,6 +123,10 @@ function fmt(n){return Number(n||0).toLocaleString('id-ID',{maximumFractionDigit
 function pct(n){return fmt(n)+'%';}
 function renderSPM(data){
   const items=data.items||[],months=data.months||[];
+  selectedYear=Number(data.year)||selectedYear;
+  ['year-select','indicator-year-select','report-year-select'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=String(selectedYear);});
+  const reportYear=document.getElementById('entry-year');if(reportYear)reportYear.value=selectedYear;
+  const inputBadge=document.getElementById('input-year-badge');if(inputBadge)inputBadge.textContent='INPUT BULANAN '+selectedYear;
   const total=items.reduce((a,x)=>a+(Number(x.total)||0),0);
   const avg=items.length?items.reduce((a,x)=>a+(Number(x.persentase)||0),0)/items.length:0;
   const met=items.filter(x=>Number(x.persentase)>=100).length;
@@ -121,7 +135,7 @@ function renderSPM(data){
   const dashBody=document.querySelector('#dashboard .tablepanel tbody');
   if(dashBody)dashBody.innerHTML=items.map((x,i)=>'<tr><td>'+(i+1)+'</td><td><b>'+esc(x.indikator)+'</b></td><td>'+fmt(x.target)+'</td><td>'+fmt(x.total)+'</td><td>'+pct(x.persentase)+'</td><td><span class="badge">'+(Number(x.persentase)>=100?'Memenuhi':'Belum')+'</span></td></tr>').join('');
   const badge=document.querySelector('#dashboard .tablepanel .badge');
-  if(badge)badge.textContent=items.length+' INDIKATOR · DATA 2026';
+  if(badge)badge.textContent=items.length+' INDIKATOR · DATA '+selectedYear;
   const indBody=document.querySelector('#indikator tbody');
   if(indBody)indBody.innerHTML=items.map(x=>'<tr><td>'+esc(x.kode)+'</td><td><b>'+esc(x.indikator)+'</b></td><td>'+esc(x.metode)+'</td><td>'+fmt(x.target)+'</td><td>'+pct(x.persentase)+'</td><td><button class="btn light" onclick="openInput(\''+escAttr(x.kode)+'\')">Input</button></td></tr>').join('');
   fillSelects(items,months);
@@ -159,6 +173,9 @@ function updateEntryPreview(){
 ['entry-indicator','entry-month','entry-value'].forEach(id=>document.getElementById(id)?.addEventListener('input',updateEntryPreview));
 document.getElementById('entry-reset')?.addEventListener('click',()=>{['entry-indicator','entry-month','entry-value','entry-note','entry-analysis','entry-rtl'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});updateEntryPreview();});
 document.getElementById('entry-save')?.addEventListener('click',()=>{const f=document.getElementById('entry-feedback');f.textContent='Form sudah siap. Penyimpanan lintas domain akan diaktifkan setelah endpoint tulis API dipasang dan diuji.';});
+document.getElementById('year-select')?.addEventListener('change',e=>loadSPMData(e.target.value));
+document.getElementById('indicator-year-select')?.addEventListener('change',e=>loadSPMData(e.target.value));
+document.getElementById('report-year-select')?.addEventListener('change',e=>loadSPMData(e.target.value));
 
-loadSPMData();
+loadSPMData(2026);
 </script></body></html>
