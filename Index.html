@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="id"><head><base target="_top"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{--blue:#1679bd;--teal:#16a6a0;--lime:#a6cf45;--ink:#17364b;--muted:#718596;--line:#e8eef2;--bg:#f3f8fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px Arial,sans-serif}
+.hero{padding:25px max(22px,calc((100% - 1240px)/2));background:linear-gradient(115deg,#1478ba,#17aaa2);color:#fff}
+.hero h1{margin:0 0 6px;font-size:25px}.hero p{margin:0;opacity:.9}
+main{max-width:1240px;margin:22px auto;padding:0 18px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}
+.tab{background:#fff;color:var(--ink);border:1px solid var(--line);padding:10px 15px;border-radius:9px}.tab.active{background:var(--blue);color:white}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.card,.panel{background:#fff;border:1px solid #edf2f5;border-radius:14px;padding:17px;box-shadow:0 4px 18px #153b5210}
+.kicker{font-size:12px;color:var(--muted)}.num{font-size:26px;font-weight:700;margin-top:7px}.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;margin-top:14px}.panel h3{font-size:16px;margin:0 0 14px}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;min-width:740px}th,td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-size:12px;color:var(--muted);font-weight:600}td small{color:var(--muted)}
+label{display:grid;gap:6px;margin:9px 0;color:var(--muted);font-size:12px}input,select,textarea{width:100%;padding:10px 11px;border:1px solid #d8e3e9;border-radius:8px;font:inherit;color:var(--ink);background:#fff}textarea{min-height:95px;resize:vertical}
+button{border:0;border-radius:9px;padding:11px 16px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}button:disabled{opacity:.6;cursor:wait}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wide{grid-column:1/-1}.status{font-size:12px;color:var(--muted);margin-left:10px}.hidden{display:none!important}.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#e8f6f4;color:#087f79;font-size:11px;font-weight:700}
+.progress{height:7px;background:#edf2f4;border-radius:8px;overflow:hidden;margin-top:7px}.progress span{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--teal))}
+.footer{padding:20px 0;color:var(--muted);font-size:12px}
+@media(max-width:800px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}}
+@media(max-width:520px){.cards{grid-template-columns:1fr 1fr}.num{font-size:21px}.form{grid-template-columns:1fr}.wide{grid-column:auto}.hero h1{font-size:21px}}
+</style></head>
+<body>
+<header class="hero"><h1>SPM LENSA</h1><p>Monitoring Standar Pelayanan Minimal · UPT Puskesmas Lendah I</p></header>
+<main>
+<nav class="toolbar">
+<button class="tab active" data-view="dashboard">Dashboard</button>
+<button class="tab" data-view="entry">Input Data</button>
+<button class="tab" data-view="analysis">Analisis & RTL</button>
+</nav>
+<section id="dashboardView">
+<div class="cards">
+<div class="card"><div class="kicker">Jumlah indikator</div><div class="num" id="kpiCount">—</div></div>
+<div class="card"><div class="kicker">Total realisasi (rekap indikator)</div><div class="num" id="kpiTotal">—</div></div>
+<div class="card"><div class="kicker">Rata-rata capaian</div><div class="num" id="kpiAverage">—</div></div>
+<div class="card"><div class="kicker">Indikator ≥ 100%</div><div class="num" id="kpiAchieved">—</div></div>
+</div>
+<div class="grid">
+<div class="panel"><h3>Capaian per indikator</h3><canvas id="achievementChart" height="250"></canvas></div>
+<div class="panel"><h3>Tren bulanan indikator</h3><label>Indikator<select id="trendIndicator"></select></label><canvas id="trendChart" height="205"></canvas></div>
+</div>
+<div class="panel" style="margin-top:14px"><h3>Rekap seluruh indikator</h3><div class="scroll"><table><thead><tr><th>No</th><th>Indikator</th><th>Metode</th><th>Target</th><th>Realisasi/JML</th><th>Capaian</th></tr></thead><tbody id="summaryRows"></tbody></table></div></div>
+<div class="grid">
+<div class="panel"><h3>Realisasi pada bulan terpilih</h3><label>Bulan<select id="monthFilter"></select></label><div class="num" id="monthTotal">0</div><div class="kicker">Jumlah realisasi seluruh indikator pada bulan ini</div><canvas id="monthChart" height="200"></canvas></div>
+<div class="panel"><h3>Catatan sumber data</h3><p class="kicker" style="line-height:1.7">Nama indikator, target, metode, angka bulanan, JML, persentase, analisa, dan RTL mengacu pada file SPM 2026. Perhitungan JML mengikuti pola pada file sumber, termasuk nilai tetap dan referensi bulan tertentu yang memang digunakan di sana.</p><p class="kicker" id="lastUpdated">Memuat data...</p></div>
+</div>
+</section>
+<section id="entryView" class="hidden">
+<div class="panel"><h3>Input / edit realisasi bulanan</h3>
+<div class="form">
+<label class="wide">Indikator<select id="entryKode"></select></label>
+<label>Bulan<select id="entryMonth"></select></label>
+<label>Realisasi<input id="entryValue" type="number" min="0" step="1" placeholder="Masukkan realisasi"></label>
+<div class="wide"><button id="saveEntryBtn">Simpan data bulanan</button><span id="entryStatus" class="status"></span></div>
+</div></div>
+<div class="panel" style="margin-top:14px"><h3>Riwayat nilai indikator terpilih</h3><div class="scroll"><table><thead><tr><th>Bulan</th><th>Realisasi</th><th>Status</th></tr></thead><tbody id="entryHistory"></tbody></table></div></div>
+</section>
+<section id="analysisView" class="hidden">
+<div class="panel"><h3>Analisis dan Rencana Tindak Lanjut</h3>
+<label>Indikator<select id="analysisKode"></select></label>
+<label>Analisa<textarea id="analysisText"></textarea></label>
+<label>RTL<textarea id="rtlText"></textarea></label>
+<button id="saveAnalysisBtn">Simpan Analisis & RTL</button><span id="analysisStatus" class="status"></span>
+</div></section>
+<div class="footer">SPM LENSA · UPT Puskesmas Lendah I</div>
+</main>
+<script>
+'use strict';
+let APP=null, charts={};
+const el=id=>document.getElementById(id);
+const fmt=n=>Number(n||0).toLocaleString('id-ID',{maximumFractionDigits:2});
+const pct=n=>fmt(n)+'%';
+function callServer(method,payload,success,failure){
+  const runner=google.script.run.withSuccessHandler(success).withFailureHandler(err=>failure(err&&err.message?err.message:String(err)));
+  if(payload===undefined) runner[method](); else runner[method](payload);
+}
+function loadApp(){
+  callServer('getAppData',undefined,renderApp,msg=>{el('lastUpdated').textContent='Gagal memuat: '+msg;});
+}
+function renderApp(data){
+  APP=data;
+  const count=data.items.length;
+  el('kpiCount').textContent=count;
+  el('kpiTotal').textContent=fmt(data.items.reduce((a,x)=>a+x.total,0));
+  el('kpiAverage').textContent=pct(count?data.items.reduce((a,x)=>a+x.persentase,0)/count:0);
+  el('kpiAchieved').textContent=data.items.filter(x=>x.persentase>=100).length;
+  ['trendIndicator','entryKode','analysisKode'].forEach(id=>{
+    const select=el(id);select.innerHTML='';
+    data.items.forEach(item=>select.add(new Option(item.kode+' · '+item.indikator,item.kode)));
+  });
+  ['entryMonth','monthFilter'].forEach(id=>{
+    const select=el(id);select.innerHTML='';
+    data.months.forEach((month,i)=>select.add(new Option(month,i+1)));
+  });
+  el('entryMonth').value=String(data.currentMonth);
+  el('monthFilter').value=String(data.currentMonth);
+  el('summaryRows').innerHTML=data.items.map((x,i)=>{
+    const p=Math.max(0,Math.min(100,x.persentase));
+    return '<tr><td>'+(i+1)+'</td><td>'+esc(x.indikator)+'</td><td><span class="pill">'+esc(x.metode)+'</span></td><td>'+fmt(x.target)+'</td><td><b>'+fmt(x.total)+'</b></td><td>'+pct(x.persentase)+'<div class="progress"><span style="width:'+p+'%"></span></div></td></tr>';
+  }).join('');
+  drawAchievement();drawTrend();drawMonth();
+  el('lastUpdated').textContent='Data dimuat · '+new Date(data.updatedAt).toLocaleString('id-ID');
+  loadEntryHistory();loadAnalysis();
+}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function drawAchievement(){
+  if(charts.achievement)charts.achievement.destroy();
+  charts.achievement=new Chart(el('achievementChart'),{type:'bar',data:{labels:APP.items.map(x=>'Ind. '+x.kode),datasets:[{data:APP.items.map(x=>x.persentase),backgroundColor:'#16a6a0',borderRadius:5}]},options:{indexAxis:'y',responsive:true,plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,ticks:{callback:v=>v+'%'}}}}});
+}
+function drawTrend(){
+  const item=APP.items.find(x=>x.kode===el('trendIndicator').value)||APP.items[0];if(!item)return;
+  if(charts.trend)charts.trend.destroy();
+  charts.trend=new Chart(el('trendChart'),{type:'line',data:{labels:APP.months,datasets:[{label:'Realisasi',data:item.monthly.map(v=>v==null?null:v),borderColor:'#1679bd',backgroundColor:'#1679bd22',fill:true,tension:.25,spanGaps:false}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}});
+}
+function drawMonth(){
+  const index=Number(el('monthFilter').value)-1;
+  const vals=APP.items.map(x=>Number(x.monthly[index])||0);
+  el('monthTotal').textContent=fmt(vals.reduce((a,b)=>a+b,0));
+  if(charts.month)charts.month.destroy();
+  charts.month=new Chart(el('monthChart'),{type:'bar',data:{labels:APP.items.map(x=>'Ind. '+x.kode),datasets:[{data:vals,backgroundColor:'#a6cf45',borderRadius:4}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}});
+}
+function loadEntryHistory(){
+  const item=APP.items.find(x=>x.kode===el('entryKode').value)||APP.items[0];if(!item)return;
+  el('entryValue').value=item.monthly[Number(el('entryMonth').value)-1]??'';
+  el('entryHistory').innerHTML=APP.months.map((m,i)=>'<tr><td>'+m+'</td><td>'+(item.monthly[i]==null?'—':fmt(item.monthly[i]))+'</td><td>'+(item.monthly[i]==null?'<small>Belum diisi</small>':'<small>Tersimpan</small>')+'</td></tr>').join('');
+}
+function loadAnalysis(){
+  const item=APP.items.find(x=>x.kode===el('analysisKode').value)||APP.items[0];if(!item)return;
+  el('analysisText').value=item.analisa||'';el('rtlText').value=item.rtl||'';
+}
+function showView(name){
+  ['dashboard','entry','analysis'].forEach(v=>el(v+'View').classList.toggle('hidden',v!==name));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.view===name));
+}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
+el('trendIndicator').addEventListener('change',drawTrend);
+el('monthFilter').addEventListener('change',drawMonth);
+el('entryKode').addEventListener('change',loadEntryHistory);
+el('entryMonth').addEventListener('change',loadEntryHistory);
+el('analysisKode').addEventListener('change',loadAnalysis);
+el('saveEntryBtn').addEventListener('click',()=>{
+  const btn=el('saveEntryBtn');btn.disabled=true;el('entryStatus').textContent='Menyimpan...';
+  const item=APP.items.find(x=>x.kode===el('entryKode').value);
+  const payload={kode:el('entryKode').value,bulanKe:Number(el('entryMonth').value),realisasi:el('entryValue').value,analisa:item?item.analisa:'',rtl:item?item.rtl:''};
+  callServer('saveEntry',payload,res=>{el('entryStatus').textContent=res.message;btn.disabled=false;loadApp();},msg=>{el('entryStatus').textContent=msg;btn.disabled=false;});
+});
+el('saveAnalysisBtn').addEventListener('click',()=>{
+  const btn=el('saveAnalysisBtn');btn.disabled=true;el('analysisStatus').textContent='Menyimpan...';
+  callServer('saveAnalysis',{kode:el('analysisKode').value,analisa:el('analysisText').value,rtl:el('rtlText').value},res=>{el('analysisStatus').textContent=res.message;btn.disabled=false;loadApp();},msg=>{el('analysisStatus').textContent=msg;btn.disabled=false;});
+});
+loadApp();
+</script></body></html>
