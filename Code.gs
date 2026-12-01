@@ -1,6 +1,6 @@
 const SPREADSHEET_ID = '1rW6CA9kR7a7j6CNXHf1sjm_zfwvKlSV-';
 const MONTHS = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-const SHEETS = { master:'MASTER_INDIKATOR', data:'DATA_BULANAN', notes:'ANALISIS_RTL', logs:'LOG_AKTIVITAS' };
+const SHEETS = { master:'MASTER_INDIKATOR', data:'DATA_BULANAN', notes:'ANALISIS_RTL', logs:'LOG_AKTIVITAS', audit:'RIWAYAT_PERUBAHAN', backup:'BACKUP_LOG' };
 
 function doGet(e) {
   const params = (e && e.parameter) || {};
@@ -52,6 +52,104 @@ function ensureSheet_(ss, name, headers) {
   if (sh.getLastRow() === 0) sh.getRange(1,1,1,headers.length).setValues([headers]);
   return sh;
 }
+
+/**
+ * Menyiapkan sheet pendukung fondasi tanpa mengubah atau memigrasikan data lama.
+ * Jalankan satu kali dari editor Apps Script.
+ */
+function setupSPMFoundation() {
+  const ss=db_();
+  const audit=ensureSheet_(ss,SHEETS.audit,['waktu','pengguna','aksi','kode','indikator','bulan','nilai_sebelum','nilai_sesudah','detail']);
+  const backup=ensureSheet_(ss,SHEETS.backup,['waktu','nama_file','file_id','url','status','detail']);
+  [audit,backup].forEach(sh=>{
+    sh.setFrozenRows(1);
+    sh.getRange(1,1,1,sh.getLastColumn()).setFontWeight('bold').setBackground('#eaf5fb');
+  });
+  const report=auditSPMDatabase();
+  Logger.log(JSON.stringify(report,null,2));
+  return 'Sheet RIWAYAT_PERUBAHAN dan BACKUP_LOG siap. Audit database ditulis pada Execution log.';
+}
+
+/** Audit baca-saja: tidak mengubah isi spreadsheet. */
+function auditSPMDatabase() {
+  const ss=db_(), required=[
+    [SHEETS.master,['kode','indikator','target_tahun','metode','urutan']],
+    [SHEETS.data,['id','kode','bulan_ke','bulan','realisasi','updated_at','updated_by']],
+    [SHEETS.notes,['kode','analisa','rtl','updated_at','updated_by']],
+    [SHEETS.logs,['waktu','pengguna','aksi','detail']]
+  ];
+  const result={checkedAt:new Date().toISOString(),spreadsheet:ss.getName(),sheets:[],issues:[],counts:{}};
+  required.forEach(([name,headers])=>{
+    const sh=ss.getSheetByName(name);
+    if(!sh){result.issues.push('Sheet wajib tidak ditemukan: '+name);return;}
+    const actual=sh.getRange(1,1,1,Math.max(headers.length,sh.getLastColumn())).getDisplayValues()[0];
+    const mismatch=headers.some((h,i)=>String(actual[i]||'').trim().toLowerCase()!==h);
+    result.sheets.push({name,rows:Math.max(0,sh.getLastRow()-1),headerOk:!mismatch});
+    result.counts[name]=Math.max(0,sh.getLastRow()-1);
+    if(mismatch)result.issues.push('Header '+name+' tidak sesuai struktur yang diharapkan.');
+  });
+  const master=ss.getSheetByName(SHEETS.master),data=ss.getSheetByName(SHEETS.data),notes=ss.getSheetByName(SHEETS.notes),source=ss.getSheetByName('Sheet1');
+  const duplicate=(values,label)=>{
+    const seen={},dupes=[];
+    values.forEach(v=>{const k=String(v);if(seen[k])dupes.push(k);else seen[k]=true;});
+    if(dupes.length)result.issues.push('Duplikasi '+label+': '+[...new Set(dupes)].join(', '));
+  };
+  if(master&&master.getLastRow()>1){
+    const rows=master.getRange(2,1,master.getLastRow()-1,5).getValues().filter(r=>r[0]!==''&&r[0]!=null);
+    duplicate(rows.map(r=>r[0]),'kode MASTER_INDIKATOR');
+    result.counts.indikator=rows.length;
+    rows.forEach(r=>{if(!String(r[1]||'').trim())result.issues.push('Nama indikator kosong untuk kode '+r[0]);if(!Number.isFinite(Number(r[2]))||Number(r[2])<0)result.issues.push('Target tidak valid untuk kode '+r[0]);});
+  }
+  if(data&&data.getLastRow()>1){
+    const rows=data.getRange(2,1,data.getLastRow()-1,7).getValues().filter(r=>r.some(v=>v!==''&&v!=null));
+    const keys=rows.map(r=>String(r[1])+'|'+String(r[2]));
+    duplicate(keys,'kombinasi kode-bulan DATA_BULANAN');
+    rows.forEach((r,i)=>{
+      if(!String(r[1]||'').trim()||!Number.isInteger(Number(r[2]))||Number(r[2])<1||Number(r[2])>12)result.issues.push('Baris DATA_BULANAN '+(i+2)+' memiliki kode/bulan tidak valid.');
+      if(r[4]!==''&&r[4]!=null&&(!Number.isFinite(Number(r[4]))||Number(r[4])<0))result.issues.push('Realisasi tidak valid pada DATA_BULANAN baris '+(i+2)+'.');
+    });
+  }
+  if(notes&&notes.getLastRow()>1){
+    const rows=notes.getRange(2,1,notes.getLastRow()-1,5).getValues().filter(r=>r[0]!==''&&r[0]!=null);
+    duplicate(rows.map(r=>r[0]),'kode ANALISIS_RTL');
+  }
+  if(master&&source){
+    const sourceCodes=source.getLastRow()>=4?source.getRange(4,2,Math.min(12,source.getLastRow()-3),1).getValues().flat().filter(v=>v!==''&&v!=null).map(v=>String(Math.round(Number(v)))):[];
+    const sourceSet={};sourceCodes.forEach(k=>sourceSet[k]=true);
+    master.getRange(2,1,Math.max(0,master.getLastRow()-1),1).getValues().flat().filter(v=>v!==''&&v!=null).forEach(k=>{if(!sourceSet[String(k)])result.issues.push('Kode '+k+' di MASTER_INDIKATOR tidak ditemukan di Sheet1.');});
+  } else if(!source) result.issues.push('Sheet1 sumber tidak ditemukan.');
+  result.ok=result.issues.length===0;
+  Logger.log(JSON.stringify(result,null,2));
+  return result;
+}
+
+/** Mencatat perubahan nilai lama dan baru pada sheet audit terpisah. */
+function auditChange_(ss,action,kode,indikator,bulan,beforeValue,afterValue,detail) {
+  const sh=ss.getSheetByName(SHEETS.audit);
+  if(!sh)return;
+  sh.appendRow([new Date(),user_(),action,String(kode||''),String(indikator||''),String(bulan||''),beforeValue==null?'':beforeValue,afterValue==null?'':afterValue,String(detail||'')]);
+}
+
+/** Backup penuh spreadsheet ke Google Drive. Fungsi ini juga dapat dijalankan manual. */
+function backupSPMDatabase() {
+  const source=DriveApp.getFileById(SPREADSHEET_ID);
+  const stamp=Utilities.formatDate(new Date(),Session.getScriptTimeZone(),'yyyyMMdd_HHmmss');
+  const name='BACKUP_SPM_LENSA_'+stamp;
+  const parents=source.getParents();
+  const copy=parents.hasNext()?source.makeCopy(name,parents.next()):source.makeCopy(name);
+  const ss=db_(),log=ensureSheet_(ss,SHEETS.backup,['waktu','nama_file','file_id','url','status','detail']);
+  log.appendRow([new Date(),name,copy.getId(),copy.getUrl(),'BERHASIL','Salinan penuh spreadsheet']);
+  return {success:true,name,url:copy.getUrl(),fileId:copy.getId()};
+}
+
+/** Jalankan satu kali untuk mengaktifkan backup otomatis harian sekitar pukul 02.00. */
+function aktifkanBackupOtomatisSPM() {
+  const triggers=ScriptApp.getProjectTriggers();
+  triggers.filter(t=>t.getHandlerFunction()==='backupSPMDatabase').forEach(t=>ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('backupSPMDatabase').timeBased().everyDays(1).atHour(2).create();
+  return 'Backup otomatis harian sekitar pukul 02.00 berhasil diaktifkan.';
+}
+
 
 /** Jalankan satu kali dari editor Apps Script. Membaca Sheet1 baris 4-15 kolom B:T. */
 /**
@@ -211,51 +309,58 @@ function getHistoricalAppData_(year) {
 }
 
 function saveEntry(payload) {
-  if (!payload || !payload.kode || !Number.isInteger(Number(payload.bulanKe)) || Number(payload.bulanKe)<1 || Number(payload.bulanKe)>12) {
-    throw new Error('Pilih indikator dan bulan yang benar.');
-  }
+  if (!payload || !payload.kode || !Number.isInteger(Number(payload.bulanKe)) || Number(payload.bulanKe)<1 || Number(payload.bulanKe)>12) throw new Error('Pilih indikator dan bulan yang benar.');
   if(!['1','2','3','4','5','6','7','8','9','10','11','12'].includes(String(payload.kode))) throw new Error('Kode indikator tidak valid.');
   const value=payload.realisasi===''||payload.realisasi==null?null:Number(payload.realisasi);
-  if(value===null) throw new Error('Realisasi harus diisi.');
-  if(value!==null&&(!Number.isFinite(value)||value<0))throw new Error('Realisasi harus berupa angka nol atau lebih.');
+  if(value===null||!Number.isFinite(value)||value<0)throw new Error('Realisasi harus berupa angka nol atau lebih.');
   const lock=LockService.getScriptLock();lock.waitLock(10000);
   try{
     const ss=db_(),sh=ss.getSheetByName(SHEETS.data);
     if(!sh)throw new Error('Sheet DATA_BULANAN tidak ditemukan.');
     const rows=sh.getLastRow()>1?sh.getDataRange().getValues():[];
-    const idx=rows.findIndex((r,i)=>i>0&&String(r[1])===String(payload.kode)&&Number(r[2])===Number(payload.bulanKe));
-    const monthNo=Number(payload.bulanKe);
+    const matches=[];
+    rows.forEach((r,i)=>{if(i>0&&String(r[1])===String(payload.kode)&&Number(r[2])===Number(payload.bulanKe))matches.push(i);});
+    if(matches.length>1)throw new Error('Ditemukan data ganda untuk indikator dan bulan ini. Data tidak diubah; perlu audit database.');
+    const monthNo=Number(payload.bulanKe),item=ss.getSheetByName(SHEETS.master).getDataRange().getValues().find(r=>String(r[0])===String(payload.kode));
+    const idx=matches.length?matches[0]:-1,before=idx>=1?rows[idx][4]:null;
     const record=['2026-'+String(payload.kode)+'-'+String(monthNo).padStart(2,'0'),String(payload.kode),monthNo,MONTHS[monthNo-1],value,new Date(),user_()];
-    if(idx>0)sh.getRange(idx+1,1,1,7).setValues([record]);else sh.appendRow(record);
+    if(idx>=1)sh.getRange(idx+1,1,1,7).setValues([record]);else sh.appendRow(record);
     saveNotes_(ss,payload.kode,payload.analisa,payload.rtl);
-    log_(ss,'SIMPAN_DATA','Indikator '+payload.kode+', bulan '+MONTHS[monthNo-1]);
-    return {success:true,message:'Data berhasil disimpan.'};
+    auditChange_(ss,idx>=1?'EDIT_REALISASI':'INPUT_REALISASI',payload.kode,item?item[1]:'',MONTHS[monthNo-1],before,value,'Penyimpanan realisasi bulanan');
+    log_(ss,idx>=1?'EDIT_DATA':'SIMPAN_DATA','Indikator '+payload.kode+', bulan '+MONTHS[monthNo-1]);
+    return {success:true,message:idx>=1?'Data berhasil diperbarui.':'Data berhasil disimpan.'};
   }finally{lock.releaseLock();}
 }
 function deleteEntry(payload) {
-  if(!payload || !payload.kode || !Number.isInteger(Number(payload.bulanKe)) || Number(payload.bulanKe)<1 || Number(payload.bulanKe)>12) {
-    throw new Error('Pilih indikator dan bulan yang benar.');
-  }
+  if(!payload || !payload.kode || !Number(payload.bulanKe) || Number(payload.bulanKe)<1 || Number(payload.bulanKe)>12) throw new Error('Pilih indikator dan bulan yang benar.');
   if(!['1','2','3','4','5','6','7','8','9','10','11','12'].includes(String(payload.kode))) throw new Error('Kode indikator tidak valid.');
   const lock=LockService.getScriptLock();lock.waitLock(10000);
   try {
     const ss=db_(),sh=ss.getSheetByName(SHEETS.data);
     if(!sh) throw new Error('Sheet DATA_BULANAN tidak ditemukan.');
-    const rows=sh.getLastRow()>1?sh.getDataRange().getValues():[];
-    const idx=rows.findIndex((r,i)=>i>0&&String(r[1])===String(payload.kode)&&Number(r[2])===Number(payload.bulanKe));
-    if(idx<1) throw new Error('Data realisasi tidak ditemukan.');
-    // Kosongkan nilai tanpa menghapus baris agar histori perubahan tetap terlacak.
+    const rows=sh.getLastRow()>1?sh.getDataRange().getValues():[],matches=[];
+    rows.forEach((r,i)=>{if(i>0&&String(r[1])===String(payload.kode)&&Number(r[2])===Number(payload.bulanKe))matches.push(i);});
+    if(matches.length!==1)throw new Error(matches.length?'Terdapat data ganda. Penghapusan dibatalkan demi keamanan.':'Data realisasi tidak ditemukan.');
+    const idx=matches[0],before=rows[idx][4],monthNo=Number(payload.bulanKe);
+    if(before===''||before==null)throw new Error('Realisasi sudah kosong.');
     sh.getRange(idx+1,5).clearContent();
     sh.getRange(idx+1,6,1,2).setValues([[new Date(),user_()]]);
-    log_(ss,'HAPUS_DATA','Indikator '+payload.kode+', bulan '+MONTHS[Number(payload.bulanKe)-1]);
+    const master=ss.getSheetByName(SHEETS.master),item=master?master.getDataRange().getValues().find(r=>String(r[0])===String(payload.kode)):null;
+    auditChange_(ss,'HAPUS_REALISASI',payload.kode,item?item[1]:'',MONTHS[monthNo-1],before,'','Realisasi dikosongkan; baris database dipertahankan');
+    log_(ss,'HAPUS_DATA','Indikator '+payload.kode+', bulan '+MONTHS[monthNo-1]);
     return {success:true,message:'Realisasi berhasil dikosongkan.'};
   } finally { lock.releaseLock(); }
 }
 function saveNotes_(ss, kode, analisa, rtl) {
   const sh=ss.getSheetByName(SHEETS.notes), rows=sh.getLastRow()>1?sh.getDataRange().getValues():[];
-  const idx=rows.findIndex((r,i)=>i>0&&String(r[0])===String(kode));
+  const matches=[];rows.forEach((r,i)=>{if(i>0&&String(r[0])===String(kode))matches.push(i);});
+  if(matches.length>1)throw new Error('Ditemukan data analisis ganda untuk indikator '+kode+'.');
+  const idx=matches.length?matches[0]:-1,old=idx>=1?rows[idx]:null;
   const row=[String(kode),String(analisa||''),String(rtl||''),new Date(),user_()];
-  if(idx>0) sh.getRange(idx+1,1,1,row.length).setValues([row]); else sh.appendRow(row);
+  if(idx>=1) sh.getRange(idx+1,1,1,row.length).setValues([row]); else sh.appendRow(row);
+  const master=ss.getSheetByName(SHEETS.master),item=master?master.getDataRange().getValues().find(r=>String(r[0])===String(kode)):null;
+  if(String(old?old[1]:'')!==row[1])auditChange_(ss,'UBAH_ANALISIS',kode,item?item[1]:'','',old?old[1]:'',row[1],'Analisis capaian');
+  if(String(old?old[2]:'')!==row[2])auditChange_(ss,'UBAH_RTL',kode,item?item[1]:'','',old?old[2]:'',row[2],'Rencana tindak lanjut');
 }
 function saveAnalysis(payload) {
   if(!payload || !payload.kode) throw new Error('Indikator belum dipilih.');
