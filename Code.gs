@@ -281,6 +281,55 @@ function getAppData(year) {
     updatedAt:new Date().toISOString(),source:'Sheet1 + DATA_BULANAN'};
 }
 
+/**
+ * Audit baca-saja untuk membandingkan total hitung aplikasi dengan kolom JML pada Sheet1.
+ * Tidak mengubah data. Indikator LATEST tidak dibandingkan karena JML sumber dapat
+ * merepresentasikan periode yang berbeda dari bulan terakhir yang tersedia.
+ */
+function auditSPMCalculationConsistency() {
+  const ss=db_(),source=ss.getSheetByName('Sheet1'),master=ss.getSheetByName(SHEETS.master),data=ss.getSheetByName(SHEETS.data);
+  if(!source||!master||!data)throw new Error('Sheet1, MASTER_INDIKATOR, dan DATA_BULANAN wajib tersedia.');
+  const sourceRows=source.getRange(4,2,12,19).getValues();
+  const sourceByCode={};
+  sourceRows.forEach(r=>{if(r[0]!==''&&r[0]!=null)sourceByCode[String(Math.round(Number(r[0])))]=r;});
+  const masters=master.getDataRange().getValues().slice(1).filter(r=>r[0]!==''&&r[0]!=null);
+  const dRows=data.getLastRow()>1?data.getDataRange().getValues().slice(1):[];
+  const rules={
+    '1':{type:'SUM_RANGE',from:1,to:9},'2':{type:'SUM_RANGE',from:1,to:9},
+    '3':{type:'SUM_RANGE',from:1,to:9},'4':{type:'SUM_RANGE',from:1,to:9},
+    '5':{type:'SUM'},'6':{type:'SUM'},'7':{type:'SUM'},
+    '8':{type:'LATEST'},'9':{type:'LATEST'},'10':{type:'LATEST'},
+    '11':{type:'SUM'},'12':{type:'SUM'}
+  };
+  const results=masters.map(m=>{
+    const kode=String(m[0]),src=sourceByCode[kode];
+    if(!src)return {kode,indikator:String(m[1]),status:'KODE_TIDAK_ADA_DI_SHEET1'};
+    const monthly=Array.from({length:12},(_,i)=>src[3+i]===''||src[3+i]==null?null:Number(src[3+i]));
+    dRows.forEach(x=>{
+      if(String(x[1])!==kode)return;
+      const idx=Number(x[2])-1;
+      if(idx<0||idx>11)return;
+      const raw=x[4]===''||x[4]==null?null:Number(x[4]),sourceMonth=src[3+idx];
+      const migratedBlank=String(x[6]||'').toLowerCase().indexOf('migrasi')===0&&(sourceMonth===''||sourceMonth==null)&&raw===0;
+      monthly[idx]=migratedBlank?null:raw;
+    });
+    const rule=rules[kode]||{type:'SUM'};
+    let calculated=0;
+    if(rule.type==='LATEST'){
+      for(let i=11;i>=0;i--){if(monthly[i]!==null){calculated=Number(monthly[i])||0;break;}}
+    }else if(rule.type==='SUM_RANGE'){
+      calculated=monthly.slice(rule.from-1,rule.to).reduce((a,v)=>a+(v==null?0:Number(v)||0),0);
+    }else calculated=monthly.reduce((a,v)=>a+(v==null?0:Number(v)||0),0);
+    const sourceTotal=src[15]===''||src[15]==null?null:Number(src[15]);
+    const comparable=rule.type!=='LATEST'&&sourceTotal!==null;
+    const difference=comparable?calculated-sourceTotal:null;
+    return {kode,indikator:String(m[1]),aturan:rule.type,totalAplikasi:calculated,totalSheet1:sourceTotal,selisih:difference,status:!comparable?'TIDAK_DIBANDINGKAN':Math.abs(difference)<0.000001?'SESUAI':'PERLU_DICEK'};
+  });
+  const report={checkedAt:new Date().toISOString(),readOnly:true,results,issues:results.filter(x=>x.status==='PERLU_DICEK')};
+  Logger.log(JSON.stringify(report,null,2));
+  return report;
+}
+
 /** Membaca tab SPM_HISTORIS hasil impor workbook normalisasi 2018-2025. */
 function getHistoricalAppData_(year) {
   const ss = db_();
