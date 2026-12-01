@@ -223,16 +223,16 @@ function getAppData(year) {
   const noteByCode={};
   nRows.forEach(r=>{if(r[0]!==''&&r[0]!=null)noteByCode[String(r[0])]=r;});
 
-  // Aturan JML disamakan dengan rumus pada tabel sumber Sheet1:
-  // Indikator 1-4: Januari-September; 5-7: seluruh bulan terisi;
-  // 8-10: JML dan persentase mengikuti nilai sumber; 11-12: jumlah seluruh bulan terisi.
-  // Semua persentase aktif dihitung seragam: total realisasi / target x 100%.
+  // Aturan total realisasi 2026:
+  // 1-4: akumulasi kelompok pelayanan bulanan yang berbeda.
+  // 5-7 dan 11-12: akumulasi realisasi bulanan.
+  // 8-10: posisi/cakupan kohort; gunakan bulan terakhir yang memiliki data agar tidak menghitung pasien berulang.
+  // Seluruh persentase dihitung seragam: total realisasi / target x 100%.
   const totalRules={
-    '1':{type:'SUM_RANGE',from:1,to:9},'2':{type:'SUM_RANGE',from:1,to:9},
-    '3':{type:'SUM_RANGE',from:1,to:9},'4':{type:'SUM_RANGE',from:1,to:9},
+    '1':{type:'SUM'},'2':{type:'SUM'},'3':{type:'SUM'},'4':{type:'SUM'},
     '5':{type:'SUM'},'6':{type:'SUM'},'7':{type:'SUM'},
-    '8':{type:'SOURCE'},'9':{type:'SOURCE'},
-    '10':{type:'SOURCE'},'11':{type:'SUM'},'12':{type:'SUM'}
+    '8':{type:'LATEST'},'9':{type:'LATEST'},'10':{type:'LATEST'},
+    '11':{type:'SUM'},'12':{type:'SUM'}
   };
 
   const items=mRows.map(r=>{
@@ -258,9 +258,10 @@ function getAppData(year) {
     const rule=totalRules[kode]||{type:'SUM'};
     let total=0;
     if(rule.type==='SUM') total=monthly.reduce((a,v)=>a+(v==null?0:Number(v)||0),0);
-    else if(rule.type==='SUM_RANGE') total=monthly.slice(rule.from-1,rule.to).reduce((a,v)=>a+(v==null?0:Number(v)||0),0);
+    else if(rule.type==='LATEST') {
+      for(let i=monthly.length-1;i>=0;i--){if(monthly[i]!==null&&monthly[i]!==undefined){total=Number(monthly[i])||0;break;}}
+    } else if(rule.type==='SUM_RANGE') total=monthly.slice(rule.from-1,rule.to).reduce((a,v)=>a+(v==null?0:Number(v)||0),0);
     else if(rule.type==='MONTH') total=Number(monthly[rule.month-1])||0;
-    else total=(src[15]===''||src[15]==null)?0:Number(src[15])||0;
 
     const target=Number(r[2])||0;
     const percent=target>0?(total/target)*100:0;
