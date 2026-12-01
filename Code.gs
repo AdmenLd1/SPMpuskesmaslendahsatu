@@ -110,20 +110,23 @@ function getAppData(year) {
 
   // Aturan JML disamakan dengan rumus pada tabel sumber Sheet1:
   // Indikator 1-4: Januari-September; 5-7: seluruh bulan terisi;
-  // 8-10: capaian bulan Oktober; 11-12: jumlah seluruh bulan terisi.
+  // 8-10: JML dan persentase mengikuti nilai sumber; 11-12: jumlah seluruh bulan terisi.
   const totalRules={
     '1':{type:'SUM_RANGE',from:1,to:9},'2':{type:'SUM_RANGE',from:1,to:9},
     '3':{type:'SUM_RANGE',from:1,to:9},'4':{type:'SUM_RANGE',from:1,to:9},
     '5':{type:'SUM'},'6':{type:'SUM'},'7':{type:'SUM'},
-    '8':{type:'MONTH',month:10},'9':{type:'MONTH',month:10},
-    '10':{type:'MONTH',month:10},'11':{type:'SUM'},'12':{type:'SUM'}
+    '8':{type:'SOURCE'},'9':{type:'SOURCE'},
+    '10':{type:'SOURCE'},'11':{type:'SUM'},'12':{type:'SUM'}
   };
 
   const items=mRows.map(r=>{
     const kode=String(r[0]);
     const src=sourceByCode[kode];
     if(!src) throw new Error('Kode indikator '+kode+' tidak ditemukan pada Sheet1 sumber.');
-    const monthly=Array(12).fill(null);
+    // Nilai awal diambil dari Sheet1 agar data tetap tampil sebelum DATA_BULANAN dimigrasikan.
+    const monthly=Array.from({length:12},(_,i)=>{
+      const v=src[3+i]; return v===''||v==null?null:Number(v);
+    });
     dRows.forEach(x=>{
       if(String(x[1])!==kode)return;
       const idx=Number(x[2])-1;
@@ -141,17 +144,20 @@ function getAppData(year) {
     if(rule.type==='SUM') total=monthly.reduce((a,v)=>a+(v==null?0:Number(v)||0),0);
     else if(rule.type==='SUM_RANGE') total=monthly.slice(rule.from-1,rule.to).reduce((a,v)=>a+(v==null?0:Number(v)||0),0);
     else if(rule.type==='MONTH') total=Number(monthly[rule.month-1])||0;
-    else total=0;
+    else total=(src[15]===''||src[15]==null)?0:Number(src[15])||0;
 
     const target=Number(r[2])||0;
-    const percent=target?total/target*100:0;
+    const sourcePercent=src[16];
+    const percent=sourcePercentCodes[kode] && sourcePercent!=='' && sourcePercent!=null
+      ? (Number(sourcePercent)<=1?Number(sourcePercent)*100:Number(sourcePercent))
+      : (target?total/target*100:0);
     const note=noteByCode[kode];
     return {
       kode,indikator:String(r[1]),target,metode:String(r[3]||''),
       monthly,total,persentase:percent,
       analisa:note?String(note[1]||''):String(src[17]||''),
       rtl:note?String(note[2]||''):String(src[18]||''),
-      totalRule:rule.type,percentRule:'FROM_TOTAL'
+      totalRule:rule.type,percentRule:sourcePercentCodes[kode]?'SOURCE':'FROM_TOTAL'
     };
   });
   return {year:selectedYear,years:[2018,2019,2020,2021,2022,2023,2024,2025,2026],
