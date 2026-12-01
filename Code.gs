@@ -224,12 +224,14 @@ function getAppData(year) {
   nRows.forEach(r=>{if(r[0]!==''&&r[0]!=null)noteByCode[String(r[0])]=r;});
 
   // Aturan total realisasi 2026:
-  // 1-4: akumulasi kelompok pelayanan bulanan yang berbeda.
-  // 5-7 dan 11-12: akumulasi realisasi bulanan.
-  // 8-10: posisi/cakupan kohort; gunakan bulan terakhir yang memiliki data agar tidak menghitung pasien berulang.
-  // Seluruh persentase dihitung seragam: total realisasi / target x 100%.
+  // Aturan 2026 mengikuti periode rekap yang sudah digunakan pada Sheet1:
+  // 1-4: akumulasi Januari-September (nilai JML sumber pada Sheet1).
+  // 5-7 dan 11-12: akumulasi seluruh bulan yang memiliki realisasi.
+  // 8-10: indikator posisi/cakupan kohort; gunakan nilai bulan terakhir yang tersedia.
+  // Seluruh persentase: total realisasi / target x 100%.
   const totalRules={
-    '1':{type:'SUM'},'2':{type:'SUM'},'3':{type:'SUM'},'4':{type:'SUM'},
+    '1':{type:'SUM_RANGE',from:1,to:9},'2':{type:'SUM_RANGE',from:1,to:9},
+    '3':{type:'SUM_RANGE',from:1,to:9},'4':{type:'SUM_RANGE',from:1,to:9},
     '5':{type:'SUM'},'6':{type:'SUM'},'7':{type:'SUM'},
     '8':{type:'LATEST'},'9':{type:'LATEST'},'10':{type:'LATEST'},
     '11':{type:'SUM'},'12':{type:'SUM'}
