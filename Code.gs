@@ -37,92 +37,125 @@ function ensureSheet_(ss, name, headers) {
 }
 
 /** Jalankan satu kali dari editor Apps Script. Membaca Sheet1 baris 4-15 kolom B:T. */
+/**
+ * Menyiapkan struktur SPM tanpa menghapus atau menimpa data yang sudah ada.
+ * Struktur aktif: MASTER_INDIKATOR(5 kolom), DATA_BULANAN(7 kolom),
+ * ANALISIS_RTL(5 kolom). Jalankan hanya jika sheet memang belum lengkap.
+ */
 function setupSPM() {
   const ss = db_();
   const master = ensureSheet_(ss, SHEETS.master,
-    ['kode','indikator','target','metode','urutan','summary_rule','summary_month','source_jml','percent_rule','source_persen','analisa_awal','rtl_awal']);
+    ['kode','indikator','target_tahun','metode','urutan']);
   const data = ensureSheet_(ss, SHEETS.data,
-    ['kode','bulan_ke','bulan','realisasi','updated_at','updated_by']);
+    ['id','kode','bulan_ke','bulan','realisasi','updated_at','updated_by']);
   const notes = ensureSheet_(ss, SHEETS.notes,
     ['kode','analisa','rtl','updated_at','updated_by']);
   ensureSheet_(ss, SHEETS.logs, ['waktu','pengguna','aksi','detail']);
 
-  if (master.getLastRow() === 1) {
-    const src = ss.getSheetByName('Sheet1');
-    if (!src) throw new Error('Sheet sumber "Sheet1" tidak ditemukan. Pastikan spreadsheet terhubung dengan file SPM 2026.');
-    const rows = src.getRange(4, 2, 12, 19).getValues();
-    const formulas = src.getRange(4, 2, 12, 19).getFormulas();
-    const mRows = [], dRows = [], nRows = [];
-    rows.forEach((r, i) => {
-      const kode = String(Math.round(Number(r[0])));
-      const indikator = String(r[1] || '').trim();
-      const metode = /KOHORT/i.test(indikator) ? 'KOHORT' : 'KUMULATIF';
-      const jmlFormula = formulas[i][15] || '';
-      let summaryRule = 'SOURCE_FIXED', summaryMonth = '';
-      if (/^=SUM\(/i.test(jmlFormula)) summaryRule = 'SUM_MONTHS';
-      else if (/^=K\d+$/i.test(jmlFormula)) { summaryRule = 'MONTH_VALUE'; summaryMonth = 7; }
-      const percentRule = formulas[i][16] ? 'FROM_SUMMARY' : 'SOURCE_FIXED';
-      const target = Number(r[2]) || 0;
-      const sourceJml = r[15] === '' || r[15] == null ? null : Number(r[15]);
-      const sourcePersen = r[16] === '' || r[16] == null ? null : Number(r[16]);
-      mRows.push([kode, indikator, target, metode, i+1, summaryRule, summaryMonth, sourceJml, percentRule, sourcePersen, r[17] || '', r[18] || '']);
-      for (let j=0; j<12; j++) {
-        const value = r[3+j];
-        if (value !== '' && value != null) dRows.push([kode, j+1, MONTHS[j], Number(value), new Date(), 'Migrasi Excel']);
-      }
-      nRows.push([kode, r[17] || '', r[18] || '', new Date(), 'Migrasi Excel']);
-    });
-    if (mRows.length) master.getRange(2,1,mRows.length,mRows[0].length).setValues(mRows);
-    if (dRows.length) data.getRange(2,1,dRows.length,dRows[0].length).setValues(dRows);
-    if (nRows.length) notes.getRange(2,1,nRows.length,nRows[0].length).setValues(nRows);
+  const src = ss.getSheetByName('Sheet1');
+  if (master.getLastRow() < 2) {
+    if (!src) throw new Error('Sheet1 tidak ditemukan untuk membangun master indikator.');
+    const rows = src.getRange(4,2,12,19).getValues();
+    const out = rows.filter(r => r[0] !== '' && r[1]).map((r,i) => [
+      String(Math.round(Number(r[0]))), String(r[1]).trim(), Number(r[2])||0,
+      /KOHORT/i.test(String(r[1]))?'KOHORT':'KUMULATIF', i+1
+    ]);
+    if (out.length) master.getRange(2,1,out.length,5).setValues(out);
   }
-  [master,data,notes].forEach(sh => {
-    sh.setFrozenRows(1);
-    sh.getRange(1,1,1,sh.getLastColumn()).setFontWeight('bold').setBackground('#eaf5fb');
-    sh.autoResizeColumns(1, sh.getLastColumn());
-  });
-  return 'Setup SPM selesai. Sheet sumber tidak diubah.';
+  if (data.getLastRow() < 2 && src) {
+    const rows = src.getRange(4,2,12,19).getValues(), out=[];
+    rows.forEach(r => {
+      const kode=String(Math.round(Number(r[0])));
+      for(let m=0;m<12;m++){
+        const v=r[3+m];
+        if(v!=='' && v!=null) out.push([new Date(2026,m,1),kode,m+1,MONTHS[m],Number(v),new Date(),'Migrasi Sheet1']);
+      }
+    });
+    if(out.length) data.getRange(2,1,out.length,7).setValues(out);
+  }
+  if (notes.getLastRow() < 2 && src) {
+    const rows=src.getRange(4,2,12,19).getValues();
+    const out=rows.filter(r=>r[0]!=='' ).map(r=>[String(Math.round(Number(r[0]))),r[17]||'',r[18]||'',new Date(),'Migrasi Sheet1']);
+    if(out.length) notes.getRange(2,1,out.length,5).setValues(out);
+  }
+  [master,data,notes].forEach(sh=>{sh.setFrozenRows(1);sh.getRange(1,1,1,sh.getLastColumn()).setFontWeight('bold').setBackground('#eaf5fb');});
+  return 'Struktur SPM siap. Data yang sudah ada dipertahankan.';
 }
 
 function getAppData(year) {
   const selectedYear = Number(year) || 2026;
-  if (selectedYear >= 2018 && selectedYear <= 2025) {
-    return getHistoricalAppData_(selectedYear);
-  }
+  if (selectedYear >= 2018 && selectedYear <= 2025) return getHistoricalAppData_(selectedYear);
+
   const ss = db_();
   const master = ss.getSheetByName(SHEETS.master);
   const data = ss.getSheetByName(SHEETS.data);
   const notes = ss.getSheetByName(SHEETS.notes);
-  if (!master || !data || !notes || master.getLastRow() < 2) {
-    throw new Error('Database SPM 2026 belum disiapkan.');
+  const source = ss.getSheetByName('Sheet1');
+  if (!master || !data || !notes || master.getLastRow()<2) {
+    throw new Error('Database SPM 2026 belum lengkap. Periksa MASTER_INDIKATOR, DATA_BULANAN, dan ANALISIS_RTL.');
   }
-  const mRows = master.getDataRange().getValues().slice(1).filter(r => r[0] !== '');
-  const dRows = data.getLastRow() > 1 ? data.getDataRange().getValues().slice(1) : [];
-  const nRows = notes.getLastRow() > 1 ? notes.getDataRange().getValues().slice(1) : [];
-  const items = mRows.map(r => {
-    const kode = String(r[0]);
-    const monthly = Array(12).fill(null);
-    dRows.filter(x => String(x[0]) === kode).forEach(x => {
-      const idx = Number(x[1])-1;
-      if (idx >= 0 && idx < 12) monthly[idx] = x[3] === '' || x[3] == null ? null : Number(x[3]);
+  if (!source || source.getLastRow()<15) {
+    throw new Error('Sheet1 sumber SPM 2026 diperlukan untuk membaca total/persentase sumber pada indikator dengan aturan khusus.');
+  }
+
+  // Struktur sebenarnya DATA_BULANAN: id, kode, bulan_ke, bulan, realisasi, updated_at, updated_by.
+  const mRows=master.getDataRange().getValues().slice(1).filter(r=>r[0]!=='' && r[0]!=null);
+  const dRows=data.getLastRow()>1?data.getDataRange().getValues().slice(1):[];
+  const nRows=notes.getLastRow()>1?notes.getDataRange().getValues().slice(1):[];
+  const sourceRows=source.getRange(4,2,12,18).getValues(); // B:S
+  const sourceByCode={};
+  sourceRows.forEach(r=>{if(r[0]!==''&&r[0]!=null)sourceByCode[String(Math.round(Number(r[0])))]=r;});
+  const noteByCode={};
+  nRows.forEach(r=>{if(r[0]!==''&&r[0]!=null)noteByCode[String(r[0])]=r;});
+
+  // Aturan mengikuti rumus/nilai pada Sheet1 sumber, bukan menyamaratakan semua indikator.
+  // 1-7 dan 11: jumlah bulan; 8 dan 10: nilai total sumber; 9: nilai bulan ke-7;
+  // 12: total sumber manual (nilai sumber berbeda dari penjumlahan bulanan).
+  const totalRules={
+    '1':{type:'SUM'},'2':{type:'SUM'},'3':{type:'SUM'},'4':{type:'SUM'},
+    '5':{type:'SUM'},'6':{type:'SUM'},'7':{type:'SUM'},
+    '8':{type:'SOURCE'},'9':{type:'MONTH',month:7},'10':{type:'SOURCE'},
+    '11':{type:'SUM'},'12':{type:'SOURCE'}
+  };
+  // Persentase 1-4 dan 10 adalah angka sumber tetap; lainnya mengikuti total/target.
+  const fixedPercentCodes={'1':true,'2':true,'3':true,'4':true,'10':true};
+
+  const items=mRows.map(r=>{
+    const kode=String(r[0]);
+    const src=sourceByCode[kode];
+    if(!src) throw new Error('Kode indikator '+kode+' tidak ditemukan pada Sheet1 sumber.');
+    const monthly=Array(12).fill(null);
+    dRows.forEach(x=>{
+      if(String(x[1])!==kode)return;
+      const idx=Number(x[2])-1;
+      if(idx>=0&&idx<12) monthly[idx]=(x[4]===''||x[4]==null)?null:Number(x[4]);
     });
-    const sum = monthly.reduce((a,v) => a + (Number(v)||0), 0);
-    const rule = String(r[5] || 'SOURCE_FIXED');
-    let total = sum;
-    if (rule === 'SOURCE_FIXED') total = Number(r[7]) || 0;
-    if (rule === 'MONTH_VALUE') total = Number(monthly[Number(r[6])-1]) || 0;
-    const percent = String(r[8] || 'SOURCE_FIXED') === 'SOURCE_FIXED'
-      ? Number(r[9]) || 0
-      : (Number(r[2]) ? total / Number(r[2]) * 100 : 0);
-    const note = nRows.find(x => String(x[0]) === kode);
+    const rule=totalRules[kode]||{type:'SUM'};
+    let total=0;
+    if(rule.type==='SUM') total=monthly.reduce((a,v)=>a+(v==null?0:Number(v)||0),0);
+    else if(rule.type==='MONTH') total=Number(monthly[rule.month-1])||0;
+    else total=(src[15]===''||src[15]==null)?0:Number(src[15])||0;
+
+    const target=Number(r[2])||0;
+    let percent;
+    if(fixedPercentCodes[kode]){
+      const raw=src[16];
+      percent=(raw===''||raw==null)?(target?total/target*100:0):(Number(raw)<=1?Number(raw)*100:Number(raw));
+    } else {
+      percent=target?total/target*100:0;
+    }
+    const note=noteByCode[kode];
     return {
-      kode, indikator:String(r[1]), target:Number(r[2])||0, metode:String(r[3]),
-      monthly, total, persentase:percent, analisa:note ? String(note[1]||'') : String(r[10]||''),
-      rtl:note ? String(note[2]||'') : String(r[11]||'')
+      kode,indikator:String(r[1]),target,metode:String(r[3]||''),
+      monthly,total,persentase:percent,
+      analisa:note?String(note[1]||''):String(src[17]||''),
+      rtl:note?String(note[2]||''):String(src[18]||''),
+      totalRule:rule.type,percentRule:fixedPercentCodes[kode]?'SOURCE_FIXED':'FROM_TOTAL'
     };
   });
-  return {year:selectedYear, years:[2018,2019,2020,2021,2022,2023,2024,2025,2026],
-    months:MONTHS, items, currentMonth:new Date().getMonth()+1, updatedAt:new Date().toISOString()};
+  return {year:selectedYear,years:[2018,2019,2020,2021,2022,2023,2024,2025,2026],
+    months:MONTHS,items,currentMonth:new Date().getMonth()+1,
+    updatedAt:new Date().toISOString(),source:'Sheet1 + DATA_BULANAN'};
 }
 
 /** Membaca tab SPM_HISTORIS hasil impor workbook normalisasi 2018-2025. */
@@ -156,21 +189,21 @@ function saveEntry(payload) {
   if (!payload || !payload.kode || !Number.isInteger(Number(payload.bulanKe)) || Number(payload.bulanKe)<1 || Number(payload.bulanKe)>12) {
     throw new Error('Pilih indikator dan bulan yang benar.');
   }
-  const value = payload.realisasi === '' || payload.realisasi == null ? null : Number(payload.realisasi);
-  if (value !== null && (!Number.isFinite(value) || value < 0)) throw new Error('Realisasi harus berupa angka nol atau lebih.');
-  const lock = LockService.getScriptLock();
-  lock.waitLock(10000);
-  try {
-    const ss = db_(), sh = ss.getSheetByName(SHEETS.data);
-    const rows = sh.getLastRow()>1 ? sh.getDataRange().getValues() : [];
-    const idx = rows.findIndex((r,i) => i>0 && String(r[0])===String(payload.kode) && Number(r[1])===Number(payload.bulanKe));
-    const record = [String(payload.kode),Number(payload.bulanKe),MONTHS[Number(payload.bulanKe)-1],value,new Date(),user_()];
-    if (idx > 0) sh.getRange(idx+1,1,1,record.length).setValues([record]);
-    else sh.appendRow(record);
-    saveNotes_(ss, payload.kode, payload.analisa, payload.rtl);
-    log_(ss,'SIMPAN_DATA', 'Indikator '+payload.kode+', bulan '+MONTHS[Number(payload.bulanKe)-1]);
+  const value=payload.realisasi===''||payload.realisasi==null?null:Number(payload.realisasi);
+  if(value!==null&&(!Number.isFinite(value)||value<0))throw new Error('Realisasi harus berupa angka nol atau lebih.');
+  const lock=LockService.getScriptLock();lock.waitLock(10000);
+  try{
+    const ss=db_(),sh=ss.getSheetByName(SHEETS.data);
+    if(!sh)throw new Error('Sheet DATA_BULANAN tidak ditemukan.');
+    const rows=sh.getLastRow()>1?sh.getDataRange().getValues():[];
+    const idx=rows.findIndex((r,i)=>i>0&&String(r[1])===String(payload.kode)&&Number(r[2])===Number(payload.bulanKe));
+    const monthNo=Number(payload.bulanKe);
+    const record=[new Date(2026,monthNo-1,1),String(payload.kode),monthNo,MONTHS[monthNo-1],value,new Date(),user_()];
+    if(idx>0)sh.getRange(idx+1,1,1,7).setValues([record]);else sh.appendRow(record);
+    saveNotes_(ss,payload.kode,payload.analisa,payload.rtl);
+    log_(ss,'SIMPAN_DATA','Indikator '+payload.kode+', bulan '+MONTHS[monthNo-1]);
     return {success:true,message:'Data berhasil disimpan.'};
-  } finally { lock.releaseLock(); }
+  }finally{lock.releaseLock();}
 }
 function saveNotes_(ss, kode, analisa, rtl) {
   const sh=ss.getSheetByName(SHEETS.notes), rows=sh.getLastRow()>1?sh.getDataRange().getValues():[];
