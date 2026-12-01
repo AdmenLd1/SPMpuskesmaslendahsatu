@@ -390,7 +390,7 @@ function reportDataset(){
  const rows=items.map((x,i)=>{
   const base=[i+1,x.kode,x.indikator,Number(x.target)||0];
   if(period==='year') return [...base,...(x.monthly||Array(12).fill(null)).map(v=>v==null?'':Number(v)),Number(x.total)||0,Number(x.persentase)||0,x.analisa||'',x.rtl||''];
-  return [...base,Number((x.monthly||[])[Number(period)-1])||0,Number(x.total)||0,Number(x.persentase)||0,x.analisa||'',x.rtl||''];
+  return [...base,((x.monthly||[])[Number(period)-1]==null?'':Number((x.monthly||[])[Number(period)-1])),Number(x.total)||0,Number(x.persentase)||0,x.analisa||'',x.rtl||''];
  });
  return {period,title,headers,rows,months,year:selectedYear};
 }
@@ -423,7 +423,8 @@ function printReport(){
  if(!w){alert('Izinkan pop-up browser untuk mencetak laporan.');return;}
  const head='<tr>'+d.headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr>';
  const body=d.rows.map(row=>'<tr>'+row.map((v,i)=>'<td>'+(v===''?'—':esc(typeof v==='number'&&i===d.headers.length-3?pct(v):typeof v==='number'?fmt(v):v))+'</td>').join('')+'</tr>').join('');
- w.document.write('<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Laporan SPM '+d.year+'</title><style>@page{size:landscape;margin:12mm}body{font:10px Arial,sans-serif;color:#183746}h1,h2,p{text-align:center;margin:5px}h1{font-size:17px}h2{font-size:14px}p{font-size:10px;margin-bottom:16px}table{width:100%;border-collapse:collapse;font-size:8px}th,td{border:1px solid #9aa; padding:5px;text-align:left;vertical-align:top}th{background:#eaf5f2}td:nth-child(1),td:nth-child(4){text-align:right}.foot{margin-top:14px;text-align:right;font-size:8px;color:#526}</style></head><body><h1>UPT PUSKESMAS LENDAH I</h1><h2>LAPORAN STANDAR PELAYANAN MINIMAL</h2><p>Tahun '+d.year+' · '+esc(d.title)+'</p><table><thead>'+head+'</thead><tbody>'+body+'</tbody></table><div class="foot">Dicetak dari SPM LENSA</div><script>window.onload=function(){window.print()}<\/script></body></html>');
+ w.addEventListener('load',()=>w.print(),{once:true});
+ w.document.write('<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Laporan SPM '+d.year+'</title><style>@page{size:landscape;margin:12mm}body{font:10px Arial,sans-serif;color:#183746}h1,h2,p{text-align:center;margin:5px}h1{font-size:17px}h2{font-size:14px}p{font-size:10px;margin-bottom:16px}table{width:100%;border-collapse:collapse;font-size:8px}th,td{border:1px solid #9aa; padding:5px;text-align:left;vertical-align:top}th{background:#eaf5f2}td:nth-child(1),td:nth-child(4){text-align:right}.foot{margin-top:14px;text-align:right;font-size:8px;color:#526}</style></head><body><h1>UPT PUSKESMAS LENDAH I</h1><h2>LAPORAN STANDAR PELAYANAN MINIMAL</h2><p>Tahun '+d.year+' · '+esc(d.title)+'</p><table><thead>'+head+'</thead><tbody>'+body+'</tbody></table><div class="foot">Dicetak dari SPM LENSA</div></body></html>');
  w.document.close();
 }
 document.getElementById('report-period')?.addEventListener('change',()=>renderReport());
