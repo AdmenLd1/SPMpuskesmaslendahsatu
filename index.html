@@ -198,7 +198,7 @@ function showApiState(ok,msg){
   el.textContent=(ok?'● ':'● ')+msg;
   el.style.background=ok?'#effaf2':'#fff8e9';el.style.color=ok?'#16834b':'#946b1b';el.style.borderColor=ok?'#d4efdd':'#f2e4bf';
 }
-function fmt(n){return Number(n||0).toLocaleString('id-ID',{maximumFractionDigits:1});}
+function fmt(n){return Number(n||0).toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2});}
 function pct(n){return fmt(n)+'%';}
 function renderSPM(data){
   const items=data.items||[],months=data.months||[];
