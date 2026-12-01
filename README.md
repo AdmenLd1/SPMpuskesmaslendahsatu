@@ -18,10 +18,10 @@ Aplikasi monitoring SPM berbasis Google Apps Script dan Google Sheets.
 ## Migrasi dan perhitungan
 - Setup membaca baris 4–15 dari `Sheet1`; sheet sumber tidak dihapus atau ditulis ulang.
 - Nama indikator, target, metode, data bulanan, analisa, dan RTL mengikuti workbook sumber.
-- JML mengikuti pola kolom Q: penjumlahan bulan untuk indikator SUM, referensi bulan Juli untuk indikator dengan formula `=K12`, serta nilai tetap pada HT dan ODGJ berat.
-- Persentase dihitung dari JML/target, kecuali ODGJ berat yang mempertahankan nilai persentase sumber.
+- JML mengikuti formula/nilai kolom Q: penjumlahan bulan jika sumber memakai formula SUM, referensi bulan Juli untuk formula `=K12`, dan mempertahankan angka tetap jika sumber berisi nilai literal.
+- Persentase mengikuti formula/nilai kolom R: dihitung dari JML/target jika sumber memakai formula, dan mempertahankan angka literal jika sumber berisi nilai tetap.
 - Sel bulan kosong ditampilkan sebagai belum diisi, bukan angka nol.
-- Nilai sumber tetap tidak otomatis berubah saat nilai bulanan diedit, sesuai perilaku angka literal pada Excel.
+- Angka JML/persentase literal tidak otomatis berubah saat nilai bulanan diedit, sesuai perilaku angka literal pada Excel.
 
 ## Sheet database
 `MASTER_INDIKATOR`, `DATA_BULANAN`, `ANALISIS_RTL`, `LOG_AKTIVITAS`.
