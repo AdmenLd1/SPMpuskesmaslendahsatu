@@ -116,7 +116,7 @@ function auditSPMDatabase() {
   if(master&&source){
     const sourceCodes=source.getLastRow()>=4?source.getRange(4,2,Math.min(12,source.getLastRow()-3),1).getValues().flat().filter(v=>v!==''&&v!=null).map(v=>String(Math.round(Number(v)))):[];
     const sourceSet={};sourceCodes.forEach(k=>sourceSet[k]=true);
-    master.getRange(2,1,Math.max(0,master.getLastRow()-1),1).getValues().flat().filter(v=>v!==''&&v!=null).forEach(k=>{if(!sourceSet[String(k)])result.issues.push('Kode '+k+' di MASTER_INDIKATOR tidak ditemukan di Sheet1.');});
+    (master.getLastRow()>1?master.getRange(2,1,master.getLastRow()-1,1).getValues():[]).flat().filter(v=>v!==''&&v!=null).forEach(k=>{if(!sourceSet[String(k)])result.issues.push('Kode '+k+' di MASTER_INDIKATOR tidak ditemukan di Sheet1.');});
   } else if(!source) result.issues.push('Sheet1 sumber tidak ditemukan.');
   result.ok=result.issues.length===0;
   Logger.log(JSON.stringify(result,null,2));
