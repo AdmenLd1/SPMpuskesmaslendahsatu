@@ -185,10 +185,10 @@ function loadSPMData(year=selectedYear,onLoaded){
   ['year-select','indicator-year-select','report-year-select'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=String(selectedYear);});
   const tag=document.createElement('script');
   const cb='spmCallback_'+Date.now();
-  const timer=setTimeout(()=>{cleanup();showApiState(false,'Koneksi data belum berhasil. Periksa deployment API Apps Script.');},15000);
+  const timer=setTimeout(()=>{cleanup();showApiState(false,'Koneksi data belum berhasil. Periksa deployment API Apps Script.');if(typeof onLoaded==='function')onLoaded(null);},15000);
   function cleanup(){clearTimeout(timer);delete window[cb];if(tag.parentNode)tag.parentNode.removeChild(tag);}
-  window[cb]=data=>{cleanup();if(!data||!data.success){showApiState(false,'Data tidak dapat dibaca dari database.');return;}SPM_DATA=data;renderSPM(data);showApiState(true,'Data SPM tahun '+selectedYear+' berhasil dimuat'+(data.historical?' dari arsip historis.':' dari database aktif.'));if(typeof onLoaded==='function')onLoaded(data);};
-  tag.onerror=()=>{cleanup();showApiState(false,'Gagal menghubungi API. Deployment Apps Script perlu diperbarui.');};
+  window[cb]=data=>{cleanup();if(!data||!data.success){showApiState(false,'Data tidak dapat dibaca dari database.');if(typeof onLoaded==='function')onLoaded(null);return;}SPM_DATA=data;renderSPM(data);showApiState(true,'Data SPM tahun '+selectedYear+' berhasil dimuat'+(data.historical?' dari arsip historis.':' dari database aktif.'));if(typeof onLoaded==='function')onLoaded(data);};
+  tag.onerror=()=>{cleanup();showApiState(false,'Gagal menghubungi API. Deployment Apps Script perlu diperbarui.');if(typeof onLoaded==='function')onLoaded(null);};
   tag.src=SPM_API_URL+'?action=data&year='+encodeURIComponent(selectedYear)+'&callback='+cb+'&_='+Date.now();
   document.head.appendChild(tag);
 }
@@ -307,12 +307,13 @@ function finishSaveUI(message,type='success'){
  spmSavePending=false;clearTimeout(spmSaveVerifyTimer);
  const btn=document.getElementById('entry-save'),feedback=document.getElementById('entry-feedback');
  btn.textContent='Simpan Paket Data';btn.classList.remove('saving');
- feedback.classList.remove('busy');feedback.textContent=message;updateEntryPreview();spmToast(message,type);
+ updateEntryPreview();feedback.classList.remove('busy');feedback.textContent=message;spmToast(message,type);
 }
 function verifySavedPayload(){
  if(!spmSavePending||!spmSavePayload)return;
  const p=spmSavePayload;
  loadSPMData(selectedYear,data=>{
+   if(!data){finishSaveUI('Penyimpanan sudah dikirim, tetapi verifikasi belum berhasil. Refresh dashboard untuk memastikan data; jangan langsung mengirim ulang.','error');return;}
    const item=(data.items||[]).find(x=>String(x.kode)===String(p.kode));
    const current=item?.monthly?.[Number(p.bulanKe)-1];
    const expected=p.action==='deleteEntry'?null:Number(p.realisasi);
