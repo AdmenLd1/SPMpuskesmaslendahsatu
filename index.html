@@ -167,10 +167,16 @@ function updateEntryPreview(){
  const item=(SPM_DATA?.items||[]).find(x=>String(x.kode)===String(code));
  const summary=document.getElementById('entry-summary'),save=document.getElementById('entry-save'),feedback=document.getElementById('entry-feedback');
  if(item){const p=Math.max(0,Number(item.persentase)||0);summary.className='summary-data';summary.innerHTML='<small>'+esc(item.metode||'INDIKATOR')+'</small><strong>'+esc(item.indikator)+'</strong><small>Target tahunan: <b>'+fmt(item.target)+'</b> · Realisasi saat ini: <b>'+fmt(item.total)+'</b></small><div class="progress"><i style="width:'+Math.min(100,p)+'%"></i></div><small>Capaian saat ini: <b>'+pct(p)+'</b></small>';}else{summary.className='summary-empty';summary.innerHTML='<span>◎</span><b>Belum ada indikator</b><small>Pilih indikator untuk melihat target dan capaian.</small>';}
- save.disabled=!(selectedYear===2026&&code&&month&&value!==''&&Number(value)>=0);
- feedback.textContent=selectedYear!==2026?'Data historis '+selectedYear+' ditampilkan sebagai arsip. Pengeditan arsip belum diaktifkan.':(code&&month?'Siap menginput '+(SPM_DATA?.months?.[Number(month)-1]||'')+'. Pastikan angka sudah sesuai sumber.':'Pilih indikator dan bulan untuk memulai input.');
+ save.disabled=true;
+ feedback.textContent=selectedYear!==2026?'Data historis '+selectedYear+' ditampilkan sebagai arsip dan tidak dapat diubah.':(code&&month?'Paket input siap diisi. Koneksi penyimpanan belum diaktifkan.':'Pilih indikator dan bulan untuk memulai input.');
 }
-['entry-indicator','entry-month','entry-value'].forEach(id=>document.getElementById(id)?.addEventListener('input',updateEntryPreview));
+['entry-indicator','entry-month','entry-value','entry-analysis','entry-rtl'].forEach(id=>document.getElementById(id)?.addEventListener('input',updateEntryPreview));
+document.getElementById('entry-indicator')?.addEventListener('change',()=>{
+ const item=(SPM_DATA?.items||[]).find(x=>String(x.kode)===String(document.getElementById('entry-indicator').value));
+ document.getElementById('entry-analysis').value=item?.analisa||'';
+ document.getElementById('entry-rtl').value=item?.rtl||'';
+ updateEntryPreview();
+});
 document.getElementById('entry-reset')?.addEventListener('click',()=>{['entry-indicator','entry-month','entry-value','entry-note','entry-analysis','entry-rtl'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});updateEntryPreview();});
 document.getElementById('entry-save')?.addEventListener('click',()=>{const f=document.getElementById('entry-feedback');f.textContent='Form sudah siap. Penyimpanan lintas domain akan diaktifkan setelah endpoint tulis API dipasang dan diuji.';});
 document.getElementById('year-select')?.addEventListener('change',e=>loadSPMData(e.target.value));
