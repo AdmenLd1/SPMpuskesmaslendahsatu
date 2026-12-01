@@ -111,6 +111,7 @@ function getAppData(year) {
   // Aturan JML disamakan dengan rumus pada tabel sumber Sheet1:
   // Indikator 1-4: Januari-September; 5-7: seluruh bulan terisi;
   // 8-10: JML dan persentase mengikuti nilai sumber; 11-12: jumlah seluruh bulan terisi.
+  const sourcePercentCodes={'8':true,'9':true,'10':true};
   const totalRules={
     '1':{type:'SUM_RANGE',from:1,to:9},'2':{type:'SUM_RANGE',from:1,to:9},
     '3':{type:'SUM_RANGE',from:1,to:9},'4':{type:'SUM_RANGE',from:1,to:9},
