@@ -5,9 +5,14 @@ const SHEETS = { master:'MASTER_INDIKATOR', data:'DATA_BULANAN', notes:'ANALISIS
 function doGet(e) {
   const params = (e && e.parameter) || {};
   if (params.action === 'data') {
-    const payload = getAppData();
-    payload.success = true;
-    payload.apiVersion = '1.0';
+    let payload;
+    try {
+      payload = getAppData(params.year);
+      payload.success = true;
+      payload.apiVersion = '1.1';
+    } catch (err) {
+      payload = {success:false, message:String(err && err.message || err), year:Number(params.year)||2026};
+    }
     return jsonp_(payload, params.callback);
   }
   return HtmlService.createHtmlOutputFromFile('Index')
@@ -79,13 +84,17 @@ function setupSPM() {
   return 'Setup SPM selesai. Sheet sumber tidak diubah.';
 }
 
-function getAppData() {
+function getAppData(year) {
+  const selectedYear = Number(year) || 2026;
+  if (selectedYear >= 2018 && selectedYear <= 2025) {
+    return getHistoricalAppData_(selectedYear);
+  }
   const ss = db_();
   const master = ss.getSheetByName(SHEETS.master);
   const data = ss.getSheetByName(SHEETS.data);
   const notes = ss.getSheetByName(SHEETS.notes);
   if (!master || !data || !notes || master.getLastRow() < 2) {
-    throw new Error('Database belum disiapkan. Jalankan setupSPM() satu kali dari editor Apps Script.');
+    throw new Error('Database SPM 2026 belum disiapkan.');
   }
   const mRows = master.getDataRange().getValues().slice(1).filter(r => r[0] !== '');
   const dRows = data.getLastRow() > 1 ? data.getDataRange().getValues().slice(1) : [];
@@ -112,7 +121,35 @@ function getAppData() {
       rtl:note ? String(note[2]||'') : String(r[11]||'')
     };
   });
-  return {months:MONTHS, items, currentMonth:new Date().getMonth()+1, updatedAt:new Date().toISOString()};
+  return {year:selectedYear, years:[2018,2019,2020,2021,2022,2023,2024,2025,2026],
+    months:MONTHS, items, currentMonth:new Date().getMonth()+1, updatedAt:new Date().toISOString()};
+}
+
+/** Membaca tab SPM_HISTORIS hasil impor workbook normalisasi 2018-2025. */
+function getHistoricalAppData_(year) {
+  const ss = db_();
+  const sh = ss.getSheetByName('SPM_HISTORIS');
+  if (!sh || sh.getLastRow() < 2) {
+    throw new Error('Tab SPM_HISTORIS belum ada. Impor tab tersebut dari workbook SPM LENSA HISTORIS 2018-2025 ke spreadsheet database.');
+  }
+  const rows = sh.getDataRange().getValues();
+  const items = [];
+  for (let i=1; i<rows.length; i++) {
+    const r=rows[i];
+    if (Number(r[0]) !== year || !r[2]) continue;
+    const monthly = r.slice(4,16).map(v => typeof v === 'number' && isFinite(v) ? v : null);
+    const metode = /KOHORT/i.test(String(r[2])) ? 'KOHORT' : 'KUMULATIF';
+    items.push({
+      kode:String(r[1]), indikator:String(r[2]), target:Number(r[3])||0, metode,
+      monthly, total:r[16] === '' || r[16] == null ? 0 : Number(r[16])||0,
+      persentase:r[17] === '' || r[17] == null ? 0 : Number(r[17])||0,
+      analisa:String(r[18]||''), rtl:String(r[19]||''),
+      totalSource:String(r[20]||''), percentSource:String(r[21]||'')
+    });
+  }
+  if (!items.length) throw new Error('Data SPM tahun '+year+' tidak ditemukan pada tab SPM_HISTORIS.');
+  return {year, years:[2018,2019,2020,2021,2022,2023,2024,2025,2026],
+    months:MONTHS, items, currentMonth:12, updatedAt:new Date().toISOString(), historical:true};
 }
 
 function saveEntry(payload) {
