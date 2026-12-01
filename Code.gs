@@ -9,7 +9,7 @@ function doGet(e) {
     try {
       payload = getAppData(params.year);
       payload.success = true;
-      payload.apiVersion = '1.1';
+      payload.apiVersion = '1.2';
     } catch (err) {
       payload = {success:false, message:String(err && err.message || err), year:Number(params.year)||2026};
     }
@@ -17,6 +17,22 @@ function doGet(e) {
   }
   return HtmlService.createHtmlOutputFromFile('Index')
     .setTitle('SPM LENSA | UPT Puskesmas Lendah I')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+function doPost(e) {
+  let result;
+  try {
+    const raw=(e && e.parameter && e.parameter.payload) || (e && e.postData && e.postData.contents) || '';
+    const payload=JSON.parse(raw);
+    if(payload.year && Number(payload.year)!==2026) throw new Error('Data historis hanya dapat dibaca, tidak dapat diubah.');
+    if(payload.action==='saveEntry') result=saveEntry(payload);
+    else if(payload.action==='saveAnalysis') result=saveAnalysis(payload);
+    else throw new Error('Aksi penyimpanan tidak dikenal.');
+  } catch(err) {
+    result={success:false,message:String(err && err.message || err)};
+  }
+  const safe=JSON.stringify(result).replace(/</g,'\\u003c');
+  return HtmlService.createHtmlOutput('<!doctype html><html><body><script>parent.postMessage({type:"SPM_LENSA_SAVE",result:'+safe+'},"*");</script></body></html>')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 function jsonp_(payload, callback) {
@@ -197,7 +213,9 @@ function saveEntry(payload) {
   if (!payload || !payload.kode || !Number.isInteger(Number(payload.bulanKe)) || Number(payload.bulanKe)<1 || Number(payload.bulanKe)>12) {
     throw new Error('Pilih indikator dan bulan yang benar.');
   }
+  if(!['1','2','3','4','5','6','7','8','9','10','11','12'].includes(String(payload.kode))) throw new Error('Kode indikator tidak valid.');
   const value=payload.realisasi===''||payload.realisasi==null?null:Number(payload.realisasi);
+  if(value===null) throw new Error('Realisasi harus diisi.');
   if(value!==null&&(!Number.isFinite(value)||value<0))throw new Error('Realisasi harus berupa angka nol atau lebih.');
   const lock=LockService.getScriptLock();lock.waitLock(10000);
   try{
