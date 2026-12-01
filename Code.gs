@@ -226,7 +226,7 @@ function getAppData(year) {
   // Aturan JML disamakan dengan rumus pada tabel sumber Sheet1:
   // Indikator 1-4: Januari-September; 5-7: seluruh bulan terisi;
   // 8-10: JML dan persentase mengikuti nilai sumber; 11-12: jumlah seluruh bulan terisi.
-  const sourcePercentCodes={'8':true,'9':true,'10':true};
+  // Semua persentase aktif dihitung seragam: total realisasi / target x 100%.
   const totalRules={
     '1':{type:'SUM_RANGE',from:1,to:9},'2':{type:'SUM_RANGE',from:1,to:9},
     '3':{type:'SUM_RANGE',from:1,to:9},'4':{type:'SUM_RANGE',from:1,to:9},
@@ -263,17 +263,14 @@ function getAppData(year) {
     else total=(src[15]===''||src[15]==null)?0:Number(src[15])||0;
 
     const target=Number(r[2])||0;
-    const sourcePercent=src[16];
-    const percent=sourcePercentCodes[kode] && sourcePercent!=='' && sourcePercent!=null
-      ? (Number(sourcePercent)<=1?Number(sourcePercent)*100:Number(sourcePercent))
-      : (target?total/target*100:0);
+    const percent=target>0?(total/target)*100:0;
     const note=noteByCode[kode];
     return {
       kode,indikator:String(r[1]),target,metode:String(r[3]||''),
       monthly,total,persentase:percent,
       analisa:note?String(note[1]||''):String(src[17]||''),
       rtl:note?String(note[2]||''):String(src[18]||''),
-      totalRule:rule.type,percentRule:sourcePercentCodes[kode]?'SOURCE':'FROM_TOTAL'
+      totalRule:rule.type,percentRule:'FROM_TOTAL'
     };
   });
   return {year:selectedYear,years:[2018,2019,2020,2021,2022,2023,2024,2025,2026],
