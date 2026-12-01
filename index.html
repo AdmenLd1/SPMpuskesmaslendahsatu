@@ -224,7 +224,7 @@ function renderSPM(data){
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function escAttr(s){return String(s||'').replace(/[^a-zA-Z0-9_-]/g,'');}
 function fillSelects(items,months){
-  document.querySelectorAll('#input select[data-indicator],#analisis select[data-indicator]').forEach(sel=>{sel.innerHTML='<option value="">Pilih indikator...</option>'+items.map(x=>'<option value="'+escAttr(x.kode)+'">'+esc(x.indikator)+'</option>').join('');});
+  document.querySelectorAll('#input select[data-indicator],#analisis select[data-indicator],#entry-indicator').forEach(sel=>{sel.innerHTML='<option value="">Pilih indikator...</option>'+items.map(x=>'<option value="'+escAttr(x.kode)+'">'+esc(x.indikator)+'</option>').join('');});
 }
 function drawIndicatorChart(items){
   const el=document.querySelector('#dashboard .grid2 .chartplaceholder');if(!el)return;
