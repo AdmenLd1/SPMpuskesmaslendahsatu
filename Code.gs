@@ -2,10 +2,26 @@ const SPREADSHEET_ID = '1rW6CA9kR7a7j6CNXHf1sjm_zfwvKlSV-';
 const MONTHS = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 const SHEETS = { master:'MASTER_INDIKATOR', data:'DATA_BULANAN', notes:'ANALISIS_RTL', logs:'LOG_AKTIVITAS' };
 
-function doGet() {
+function doGet(e) {
+  const params = (e && e.parameter) || {};
+  if (params.action === 'data') {
+    const payload = getAppData();
+    payload.success = true;
+    payload.apiVersion = '1.0';
+    return jsonp_(payload, params.callback);
+  }
   return HtmlService.createHtmlOutputFromFile('Index')
     .setTitle('SPM LENSA | UPT Puskesmas Lendah I')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+function jsonp_(payload, callback) {
+  const safe = String(callback || '');
+  const json = JSON.stringify(payload);
+  if (!/^[a-zA-Z_$][0-9a-zA-Z_$\.]*$/.test(safe)) {
+    return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);
+  }
+  return ContentService.createTextOutput(safe + '(' + json + ');')
+    .setMimeType(ContentService.MimeType.JAVASCRIPT);
 }
 function db_() { return SpreadsheetApp.openById(SPREADSHEET_ID); }
 function ensureSheet_(ss, name, headers) {
