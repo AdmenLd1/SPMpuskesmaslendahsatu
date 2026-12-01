@@ -118,7 +118,48 @@ table{font-size:13px}
 @media(max-width:1100px){.livechart .barrow{grid-template-columns:minmax(125px,1.1fr) minmax(90px,1.8fr) 58px}}
 @media(max-width:680px){.chartplaceholder.livechart{padding:14px 10px}.livechart .bars{gap:11px}.livechart .barrow{grid-template-columns:minmax(100px,1fr) minmax(70px,1.25fr) 52px;gap:7px}.livechart .barrow>span{font-size:11px!important}.livechart .barrow>b{font-size:11px!important}.radar-chart{min-height:0}.radar-wrap{max-width:390px}.radar-chart .radar-legend{justify-content:center}.radar-chart .radar-legend>b{text-align:center}}
 
-.spm-toast{position:fixed;right:22px;top:82px;z-index:30;max-width:min(390px,calc(100vw - 28px));padding:13px 16px;border-radius:12px;background:#fff;border:1px solid #d9ece6;box-shadow:0 12px 35px #123b4b20;color:#245365;font:600 13px Poppins;opacity:0;transform:translateY(-8px);pointer-events:none;transition:.2s}.spm-toast.show{opacity:1;transform:translateY(0)}.spm-toast.error{border-color:#f0d2c8;color:#a33c28}.spm-toast.success{border-color:#ccebd7;color:#147b49}.spm-spinner{display:inline-block;width:13px;height:13px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-2px;margin-right:7px;animation:spmspin .7s linear infinite}@keyframes spmspin{to{transform:rotate(360deg)}}.entry-records{margin-top:16px}.entry-records .tablewrap{max-height:430px;overflow:auto}.entry-records table{min-width:680px}.entry-records td:last-child{white-space:nowrap}.btn.danger{background:#fff0ed;color:#b34532;box-shadow:none}.btn.mini{padding:7px 10px;font-size:12px;margin:2px}.entry-feedback.busy{background:#eefafa;color:#087e80}</style></head><body>
+.spm-toast{position:fixed;right:22px;top:82px;z-index:30;max-width:min(390px,calc(100vw - 28px));padding:13px 16px;border-radius:12px;background:#fff;border:1px solid #d9ece6;box-shadow:0 12px 35px #123b4b20;color:#245365;font:600 13px Poppins;opacity:0;transform:translateY(-8px);pointer-events:none;transition:.2s}.spm-toast.show{opacity:1;transform:translateY(0)}.spm-toast.error{border-color:#f0d2c8;color:#a33c28}.spm-toast.success{border-color:#ccebd7;color:#147b49}.spm-spinner{display:inline-block;width:13px;height:13px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-2px;margin-right:7px;animation:spmspin .7s linear infinite}@keyframes spmspin{to{transform:rotate(360deg)}}.entry-records{margin-top:16px}.entry-records .tablewrap{max-height:430px;overflow:auto}.entry-records table{min-width:680px}.entry-records td:last-child{white-space:nowrap}.btn.danger{background:#fff0ed;color:#b34532;box-shadow:none}.btn.mini{padding:7px 10px;font-size:12px;margin:2px}.entry-feedback.busy{background:#eefafa;color:#087e80}
+/* UI/UX REFINEMENT · DATA-FIRST NAVIGATION */
+.sidebar-toggle{display:inline-grid;place-items:center;width:36px;height:36px;border:1px solid var(--line);border-radius:10px;background:#f4fbfa;color:#087f7b;font-size:17px;cursor:pointer;margin-right:10px}
+.sidebar-toggle:hover{background:#e8f8f5}
+body.sidebar-collapsed .sidebar{width:76px;padding-left:12px;padding-right:12px}
+body.sidebar-collapsed .sidebar .brand{justify-content:center;padding-left:0;padding-right:0}
+body.sidebar-collapsed .sidebar .brand>div:last-child,body.sidebar-collapsed .sidebar .navlabel,body.sidebar-collapsed .sidebar .nav button:not(.active),body.sidebar-collapsed .sidebar .nav button.active{font-size:0}
+body.sidebar-collapsed .sidebar .brand>div:last-child,body.sidebar-collapsed .sidebar .sidebottom{display:none}
+body.sidebar-collapsed .sidebar .nav button{justify-content:center;padding:12px 5px;font-size:0;gap:0}
+body.sidebar-collapsed .sidebar .nav button .ic{font-size:19px;width:auto}
+body.sidebar-collapsed .sidebar .navlabel{height:12px;padding:0;font-size:0}
+body.sidebar-collapsed .main{margin-left:76px;width:calc(100% - 76px)}
+body:not(.page-dashboard) #dashboard-welcome{display:none}
+body:not(.page-dashboard) .content{padding-top:22px}
+.indicator-tablewrap{max-height:min(72vh,720px);overflow:auto;overscroll-behavior:contain;position:relative;border-radius:10px}
+.indicator-tablewrap .spm-full-table thead th{position:sticky;top:0;z-index:5;background:#f2f8f7;box-shadow:0 1px 0 #dce9e7;white-space:nowrap}
+.indicator-tablewrap .spm-full-table thead th:first-child{left:0;z-index:8}
+.indicator-tablewrap .spm-full-table thead th:nth-child(2){left:70px;z-index:8}
+.indicator-tablewrap .spm-full-table tbody td:first-child,.indicator-tablewrap .spm-full-table tbody td:nth-child(2){background:#fff}
+.indicator-tablewrap .spm-full-table tbody tr:hover td:first-child,.indicator-tablewrap .spm-full-table tbody tr:hover td:nth-child(2){background:#f7fcfb}
+.indicator-tablewrap .spm-full-table th:first-child,.indicator-tablewrap .spm-full-table td:first-child{min-width:70px}
+.indicator-tablewrap .spm-full-table th:nth-child(2),.indicator-tablewrap .spm-full-table td:nth-child(2){min-width:260px}
+.indicator-legend{display:flex;align-items:center;gap:8px;flex-wrap:wrap;line-height:1.8}
+.status-dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-left:5px}
+.status-dot.no-data{background:#aab8bd}.status-dot.low{background:#e5a23a}.status-dot.near{background:#22a6a0}.status-dot.achieved{background:#20a45a}
+.cap-column{min-width:180px;white-space:normal!important}
+.cap-cell{min-width:160px;display:grid;gap:7px}
+.cap-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cap-top>b{font-size:14px;color:#163f51;font-variant-numeric:tabular-nums}
+.cap-status{font-size:10px;font-weight:700;border-radius:20px;padding:4px 8px;white-space:nowrap}
+.cap-status.no-data{background:#f0f3f4;color:#71838a}.cap-status.low{background:#fff4df;color:#9a6414}.cap-status.near{background:#e5f7f5;color:#087f79}.cap-status.achieved{background:#e9f8e9;color:#238044}
+.cap-track{height:9px;border-radius:20px;background:#edf2f1;overflow:hidden}
+.cap-track i{height:100%;display:block;border-radius:20px;background:#aab8bd}
+.cap-track i.low{background:linear-gradient(90deg,#f0c36b,#d9942c)}
+.cap-track i.near{background:linear-gradient(90deg,#5bc8bd,#168f91)}
+.cap-track i.achieved{background:linear-gradient(90deg,#41bd78,#16864a)}
+#indikator .toolbar{align-items:center}
+#indikator .search{max-width:420px}
+#indikator tbody tr[hidden]{display:none}
+@media(max-width:950px){body.sidebar-collapsed .sidebar{width:76px}body.sidebar-collapsed .main{margin-left:76px;width:calc(100% - 76px)}}
+@media(max-width:680px){.sidebar-toggle{display:none}body.sidebar-collapsed .sidebar{width:min(280px,85vw);transform:translateX(-100%)}body.sidebar-collapsed .main{margin:0;width:100%}.indicator-tablewrap{max-height:68vh}.indicator-legend{font-size:11px}}
+</style></head><body class="page-dashboard">
 <div class="shell"><aside class="sidebar" id="sidebar"><div class="brand"><div class="mark">✚</div><div><b>SPM LENSA</b><small>UPT PUSKESMAS LENDAH I</small></div></div>
 <div class="navlabel">MENU UTAMA</div><nav class="nav">
 <button class="active" data-page="dashboard"><span class="ic">⌂</span>Dashboard</button>
@@ -127,13 +168,13 @@ table{font-size:13px}
 <button data-page="laporan"><span class="ic">▥</span>Laporan</button>
 </nav><div class="navlabel">SISTEM</div><nav class="nav"><button data-page="panduan"><span class="ic">ⓘ</span>Panduan Penggunaan</button></nav>
 <div class="sidebottom"><b>SPM LENSA · 2026</b>Monitoring Standar Pelayanan Minimal<br>UPT Puskesmas Lendah I</div></aside>
-<div class="main"><header class="topbar"><div class="topleft"><button class="mobilemenu" id="mobilemenu">☰</button><div class="crumb">Aplikasi / <b id="crumb">Dashboard</b></div></div><div class="top-actions"><label for="year-select">TAHUN DATA</label><select class="period global-year" id="year-select" aria-label="Pilih tahun data"><option value="2026" selected>2026</option><option value="2025">2025</option><option value="2024">2024</option><option value="2023">2023</option><option value="2022">2022</option><option value="2021">2021</option><option value="2020">2020</option><option value="2019">2019</option><option value="2018">2018</option></select><div class="user"><div class="avatar">L</div><span>UPT Puskesmas Lendah I</span></div></div></header>
-<div class="content"><section class="welcome"><div class="eyebrow">SISTEM MONITORING KINERJA</div><h1>Standar Pelayanan Minimal</h1><p>Monitoring, evaluasi, dan pemantauan capaian indikator SPM UPT Puskesmas Lendah I dalam satu dashboard terintegrasi.</p><div class="welcome-tag">● DATA TERINTEGRASI</div></section>
+<div class="main"><header class="topbar"><div class="topleft"><button class="mobilemenu" id="mobilemenu" aria-label="Buka menu">☰</button><button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Ciutkan sidebar" title="Ciutkan / tampilkan sidebar">☰</button><div class="crumb">Aplikasi / <b id="crumb">Dashboard</b></div></div><div class="top-actions"><label for="year-select">TAHUN DATA</label><select class="period global-year" id="year-select" aria-label="Pilih tahun data"><option value="2026" selected>2026</option><option value="2025">2025</option><option value="2024">2024</option><option value="2023">2023</option><option value="2022">2022</option><option value="2021">2021</option><option value="2020">2020</option><option value="2019">2019</option><option value="2018">2018</option></select><div class="user"><div class="avatar">L</div><span>UPT Puskesmas Lendah I</span></div></div></header>
+<div class="content"><section class="welcome" id="dashboard-welcome"><div class="eyebrow">SISTEM MONITORING KINERJA</div><h1>Standar Pelayanan Minimal</h1><p>Monitoring, evaluasi, dan pemantauan capaian indikator SPM UPT Puskesmas Lendah I dalam satu dashboard terintegrasi.</p><div class="welcome-tag">● DATA TERINTEGRASI</div></section>
 <section id="dashboard" class="view"><div class="pagehead"><div><h2>Ringkasan Kinerja</h2><p>Gambaran umum capaian indikator Standar Pelayanan Minimal.</p></div></div>
 <div class="stats"><div class="stat"><div class="label">Total Indikator</div><strong>—</strong><small>Indikator SPM aktif</small><span class="sicon">▦</span></div><div class="stat"><div class="label">Total Realisasi</div><strong>—</strong><small>Akumulasi realisasi</small><span class="sicon">↗</span></div><div class="stat"><div class="label">Rata-rata Capaian</div><strong>—</strong><small>Persentase capaian</small><span class="sicon">◉</span></div><div class="stat"><div class="label">Capaian ≥ 100%</div><strong>—</strong><small>Indikator memenuhi target</small><span class="sicon">✓</span></div></div>
 <div class="grid2"><div class="panel"><div class="panelhead"><h3>CAPAIAN PER INDIKATOR</h3><span class="hint">Visualisasi tahunan</span></div><div class="chartplaceholder"><span>▥</span><b>Grafik capaian akan ditampilkan di sini</b><small>Menunggu integrasi data indikator</small></div></div><div class="panel"><div class="panelhead"><h3>POLA CAPAIAN BULANAN</h3><span class="hint">Januari – Desember</span></div><div class="chartplaceholder"><span>⌁</span><b>Grafik tren bulanan</b><small>Data bulanan akan terhubung pada tahap berikutnya</small></div></div></div>
 <div class="panel tablepanel"><div class="panelhead"><h3>REKAPITULASI INDIKATOR SPM</h3><span class="badge">12 INDIKATOR · DATA MENYUSUL</span></div><div class="tablewrap"><table><thead><tr><th>NO</th><th>INDIKATOR</th><th>TARGET</th><th>REALISASI</th><th>CAPAIAN</th><th>STATUS</th></tr></thead><tbody><tr><td colspan="6" class="emptyrow">Data indikator akan ditampilkan setelah integrasi spreadsheet.</td></tr></tbody></table></div></div></section>
-<section id="indikator" class="view hidden"><div class="pagehead"><div><h2>Data Indikator SPM</h2><p>Daftar indikator, target, metode perhitungan, dan realisasi.</p></div><button class="btn light">＋ Tambah indikator</button></div><div class="panel"><div class="toolbar"><input class="search" placeholder="Cari nama indikator..."><select class="select"><option>Semua kategori</option></select><select class="select" id="indicator-year-select"><option value="2026">Tahun 2026</option><option value="2025">Tahun 2025</option><option value="2024">Tahun 2024</option><option value="2023">Tahun 2023</option><option value="2022">Tahun 2022</option><option value="2021">Tahun 2021</option><option value="2020">Tahun 2020</option><option value="2019">Tahun 2019</option><option value="2018">Tahun 2018</option></select></div><div class="notice">Data sumber lengkap: target, realisasi Januari–Desember, total, persentase, analisis, dan RTL. Geser tabel ke samping untuk melihat semua kolom.</div><div class="tablewrap"><table class="spm-full-table"><thead><tr><th>KODE</th><th>NAMA INDIKATOR</th><th>TARGET</th><th>JAN</th><th>FEB</th><th>MAR</th><th>APR</th><th>MEI</th><th>JUN</th><th>JUL</th><th>AGU</th><th>SEP</th><th>OKT</th><th>NOV</th><th>DES</th><th>TOTAL</th><th>%</th><th>ANALISIS</th><th>RTL</th><th>AKSI</th></tr></thead><tbody><tr><td colspan="20" class="emptyrow">Data indikator akan dimuat dari database.</td></tr></tbody></table></div></div></section>
+<section id="indikator" class="view hidden"><div class="pagehead"><div><h2>Data Indikator SPM</h2><p>Daftar indikator, target, metode perhitungan, dan realisasi.</p></div><button class="btn light">＋ Tambah indikator</button></div><div class="panel"><div class="toolbar"><input class="search" id="indicator-search" placeholder="Cari kode atau nama indikator..." aria-label="Cari indikator"><select class="select"><option>Semua kategori</option></select><select class="select" id="indicator-year-select"><option value="2026">Tahun 2026</option><option value="2025">Tahun 2025</option><option value="2024">Tahun 2024</option><option value="2023">Tahun 2023</option><option value="2022">Tahun 2022</option><option value="2021">Tahun 2021</option><option value="2020">Tahun 2020</option><option value="2019">Tahun 2019</option><option value="2018">Tahun 2018</option></select></div><div class="notice indicator-legend"><b>Panduan capaian:</b> <span class="status-dot no-data"></span> Belum ada · <span class="status-dot low"></span> Perlu perhatian · <span class="status-dot near"></span> Mendekati target · <span class="status-dot achieved"></span> Target tercapai. Geser tabel ke samping untuk melihat seluruh kolom.</div><div class="tablewrap indicator-tablewrap"><table class="spm-full-table"><thead><tr><th>KODE</th><th>NAMA INDIKATOR</th><th>TARGET</th><th>JAN</th><th>FEB</th><th>MAR</th><th>APR</th><th>MEI</th><th>JUN</th><th>JUL</th><th>AGU</th><th>SEP</th><th>OKT</th><th>NOV</th><th>DES</th><th>TOTAL</th><th>%</th><th>ANALISIS</th><th>RTL</th><th>AKSI</th></tr></thead><tbody><tr><td colspan="20" class="emptyrow">Data indikator akan dimuat dari database.</td></tr></tbody></table></div></div></section>
 <section id="input" class="view hidden">
 <div class="pagehead"><div><h2>Input, Analisis & RTL</h2><p>Pengisian realisasi, analisis capaian, dan rencana tindak lanjut dalam satu alur kerja.</p></div><span class="badge" id="input-year-badge">INPUT BULANAN 2026</span></div>
 <div class="entry-layout">
@@ -179,9 +220,10 @@ table{font-size:13px}
 <div class="footer">SPM LENSA · UPT PUSKESMAS LENDAH I · SISTEM MONITORING STANDAR PELAYANAN MINIMAL</div></div></div></div>
 <script>
 const pages=[...document.querySelectorAll('.view')],nav=[...document.querySelectorAll('[data-page]')],sidebar=document.getElementById('sidebar');
-function go(id){pages.forEach(p=>p.classList.toggle('hidden',p.id!==id));nav.forEach(n=>n.classList.toggle('active',n.dataset.page===id));document.getElementById('crumb').textContent=({dashboard:'Dashboard',indikator:'Data Indikator',input:'Input, Analisis & RTL',laporan:'Laporan',panduan:'Panduan Penggunaan'})[id]||'Dashboard';sidebar.classList.remove('open');document.body.classList.remove('menu-open');window.scrollTo({top:0,behavior:'smooth'});}
+function go(id){pages.forEach(p=>p.classList.toggle('hidden',p.id!==id));nav.forEach(n=>n.classList.toggle('active',n.dataset.page===id));document.getElementById('crumb').textContent=({dashboard:'Dashboard',indikator:'Data Indikator',input:'Input, Analisis & RTL',laporan:'Laporan',panduan:'Panduan Penggunaan'})[id]||'Dashboard';document.body.classList.toggle('page-dashboard',id==='dashboard');sidebar.classList.remove('open');document.body.classList.remove('menu-open');window.scrollTo({top:0,behavior:'smooth'});}
 nav.forEach(n=>n.addEventListener('click',()=>go(n.dataset.page)));
 document.getElementById('mobilemenu').addEventListener('click',()=>{sidebar.classList.toggle('open');document.body.classList.toggle('menu-open',sidebar.classList.contains('open'));});
+document.getElementById('sidebar-toggle')?.addEventListener('click',()=>{if(window.matchMedia('(max-width:680px)').matches){sidebar.classList.toggle('open');document.body.classList.toggle('menu-open',sidebar.classList.contains('open'));}else{document.body.classList.toggle('sidebar-collapsed');}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){sidebar.classList.remove('open');document.body.classList.remove('menu-open');}});
 
 /* SPM LENSA DATA API — read-only integration */
@@ -229,9 +271,12 @@ function renderSPM(data){
   const indBody=document.querySelector('#indikator tbody');
   if(indBody) indBody.innerHTML=items.map(x=>{
     const monthsHtml=(x.monthly||Array(12).fill(null)).map(v=>'<td class="num-cell">'+(v===null||v===''?'—':fmt(v))+'</td>').join('');
-    return '<tr><td>'+esc(x.kode)+'</td><td><b>'+esc(x.indikator)+'</b><small class="method-tag">'+esc(x.metode||'')+'</small></td><td>'+fmt(x.target)+'</td>'+monthsHtml+'<td><b>'+fmt(x.total)+'</b></td><td><b>'+pct(x.persentase)+'</b></td><td class="long-cell">'+(x.analisa?esc(x.analisa):'<span class="muted-cell">Belum diisi</span>')+'</td><td class="long-cell">'+(x.rtl?esc(x.rtl):'<span class="muted-cell">Belum diisi</span>')+'</td><td><button class="btn light" data-edit-code="'+escAttr(x.kode)+'">Perbarui</button></td></tr>';
+    const p=Number(x.persentase)||0,capClass=p>=100?'achieved':p>=80?'near':p>0?'low':'no-data',capLabel=p>=100?'Tercapai':p>=80?'Mendekati':p>0?'Perlu perhatian':'Belum ada';
+    const capaian='<div class="cap-cell"><div class="cap-top"><b>'+pct(p)+'</b><span class="cap-status '+capClass+'">'+capLabel+'</span></div><div class="cap-track"><i class="'+capClass+'" style="width:'+Math.min(100,Math.max(0,p))+'%"></i></div></div>';
+    return '<tr><td>'+esc(x.kode)+'</td><td><b>'+esc(x.indikator)+'</b><small class="method-tag">'+esc(x.metode||'')+'</small></td><td>'+fmt(x.target)+'</td>'+monthsHtml+'<td><b>'+fmt(x.total)+'</b></td><td class="cap-column">'+capaian+'</td><td class="long-cell">'+(x.analisa?esc(x.analisa):'<span class="muted-cell">Belum diisi</span>')+'</td><td class="long-cell">'+(x.rtl?esc(x.rtl):'<span class="muted-cell">Belum diisi</span>')+'</td><td><button class="btn light" data-edit-code="'+escAttr(x.kode)+'">Perbarui</button></td></tr>';
   }).join('');
   indBody?.querySelectorAll('[data-edit-code]').forEach(btn=>btn.addEventListener('click',()=>openInput(btn.dataset.editCode)));
+  applyIndicatorSearch();
   fillSelects(items,months);
   renderEntryRecords(items,months);
   updateEntryPreview();
@@ -239,6 +284,11 @@ function renderSPM(data){
   drawMonthlyChart(items,months);
   renderReport(data);
 }
+function applyIndicatorSearch(){
+ const q=(document.getElementById('indicator-search')?.value||'').trim().toLocaleLowerCase('id-ID');
+ document.querySelectorAll('#indikator tbody tr').forEach(tr=>{tr.hidden=!!q&&!tr.textContent.toLocaleLowerCase('id-ID').includes(q);});
+}
+document.getElementById('indicator-search')?.addEventListener('input',applyIndicatorSearch);
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function escAttr(s){return String(s||'').replace(/[^a-zA-Z0-9_-]/g,'');}
 function fillSelects(items,months){
