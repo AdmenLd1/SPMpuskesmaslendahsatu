@@ -128,7 +128,14 @@ function getAppData(year) {
     dRows.forEach(x=>{
       if(String(x[1])!==kode)return;
       const idx=Number(x[2])-1;
-      if(idx>=0&&idx<12) monthly[idx]=(x[4]===''||x[4]==null)?null:Number(x[4]);
+      if(idx>=0&&idx<12){
+        const raw=(x[4]===''||x[4]==null)?null:Number(x[4]);
+        const sourceMonth=src[3+idx];
+        // Nol hasil migrasi pada bulan yang kosong di Sheet1 adalah placeholder, bukan capaian nol.
+        const migratedBlank=String(x[6]||'').toLowerCase().indexOf('migrasi')===0 &&
+          (sourceMonth===''||sourceMonth==null) && raw===0;
+        monthly[idx]=migratedBlank?null:raw;
+      }
     });
     const rule=totalRules[kode]||{type:'SUM'};
     let total=0;
