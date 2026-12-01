@@ -168,7 +168,7 @@ table{font-size:13px}
 <div class="panel">
 <div class="formgrid">
 <div class="field"><label>TAHUN DATA</label><select id="report-year-select"><option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option><option value="2023">2023</option><option value="2022">2022</option><option value="2021">2021</option><option value="2020">2020</option><option value="2019">2019</option><option value="2018">2018</option></select></div>
-<div class="field"><label>PERIODE LAPORAN</label><select id="report-period"><option value="year">Rekap Tahunan (Januari–Desember)</option><option value="1">Januari</option><option value="2">Februari</option><option value="3">Maret</option><option value="4">April</option><option value="5">Mei</option><option value="6">Juni</option><option value="7">Juli</option><option value="8">Agustus</option><option value="9">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option></select></div>
+<div class="field"><label>PERIODE LAPORAN</label><select id="report-period"><option value="year">Rekap Tahunan (Januari–Desember)</option><option value="1">Januari</option><option value="2">Februari</option><option value="3">Maret</option><option value="4">April</option><option value="5">Mei</option><option value="6">Juni</option><option value="7">Juli</option><option value="8">Agustus</option><option value="9">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option></select></div><div class="field"><label>INDIKATOR PELAYANAN</label><select id="report-indicator-select"><option value="all">Semua indikator</option></select></div>
 <div class="wide"><div class="entry-actions"><button class="btn" id="report-excel">↓ Unduh Excel (.xls)</button><button class="btn light" id="report-pdf">▤ Cetak / Simpan PDF</button><button class="btn light" id="report-refresh">↻ Muat Ulang Data</button></div></div>
 </div>
 <div class="notice" id="report-note">Laporan mengambil data langsung dari database sesuai tahun terpilih. Nilai total dan persentase mengikuti aturan perhitungan indikator pada aplikasi.</div>
@@ -381,9 +381,13 @@ document.getElementById('entry-records-body')?.addEventListener('click',e=>{
 
 function reportDataset(){
  const period=document.getElementById('report-period')?.value||'year';
+ const indicator=document.getElementById('report-indicator-select')?.value||'all';
  const months=SPM_DATA?.months||[];
- const items=SPM_DATA?.items||[];
- const title=period==='year'?'Rekap Tahunan':('Laporan Bulan '+(months[Number(period)-1]||period));
+ const allItems=SPM_DATA?.items||[];
+ const items=indicator==='all'?allItems:allItems.filter(x=>String(x.kode)===String(indicator));
+ const selected=items.length===1&&indicator!=='all'?items[0]:null;
+ const periodTitle=period==='year'?'Rekap Tahunan':('Laporan Bulan '+(months[Number(period)-1]||period));
+ const title=selected?periodTitle+' - '+selected.indikator:periodTitle;
  const headers=period==='year'
   ?['No','Kode','Indikator','Target Tahunan',...months,'Total Realisasi','Capaian (%)','Analisis','Rencana Tindak Lanjut']
   :['No','Kode','Indikator','Target Tahunan','Realisasi Bulan Ini','Total Capaian Tahun Berjalan','Capaian (%)','Analisis','Rencana Tindak Lanjut'];
@@ -392,10 +396,16 @@ function reportDataset(){
   if(period==='year') return [...base,...(x.monthly||Array(12).fill(null)).map(v=>v==null?'':Number(v)),Number(x.total)||0,Number(x.persentase)||0,x.analisa||'',x.rtl||''];
   return [...base,((x.monthly||[])[Number(period)-1]==null?'':Number((x.monthly||[])[Number(period)-1])),Number(x.total)||0,Number(x.persentase)||0,x.analisa||'',x.rtl||''];
  });
- return {period,title,headers,rows,months,year:selectedYear};
+ return {period,title,headers,rows,months,year:selectedYear,indicator,selected};
 }
 function renderReport(data){
  if(data)SPM_DATA=data;
+ const selector=document.getElementById('report-indicator-select');
+ if(selector&&SPM_DATA?.items){
+  const current=selector.value||'all';
+  selector.innerHTML='<option value="all">Semua indikator</option>'+SPM_DATA.items.map(x=>'<option value="'+esc(x.kode)+'">'+esc(x.kode+' - '+x.indikator)+'</option>').join('');
+  selector.value=SPM_DATA.items.some(x=>String(x.kode)===String(current))?current:'all';
+ }
  const d=reportDataset(),head=document.getElementById('report-preview-head'),body=document.getElementById('report-preview-body');
  if(!head||!body)return;
  head.innerHTML='<tr>'+d.headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr>';
@@ -415,7 +425,8 @@ function downloadReportExcel(){
  const xml='<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Laporan SPM"><Table>'+rows.map(row=>'<Row>'+row.map(xmlCell).join('')+'</Row>').join('')+'</Table></Worksheet></Workbook>';
  const blob=new Blob(['\ufeff',xml],{type:'application/vnd.ms-excel;charset=utf-8'});
  const url=URL.createObjectURL(blob),a=document.createElement('a');
- a.href=url;a.download='Laporan_SPM_'+d.year+'_'+(d.period==='year'?'Tahunan':d.months[Number(d.period)-1])+'.xls';
+ const indicatorPart=d.selected?'_Indikator_'+String(d.selected.kode).replace(/[^a-zA-Z0-9_-]/g,''):'';
+ a.href=url;a.download='Laporan_SPM_'+d.year+'_'+(d.period==='year'?'Tahunan':d.months[Number(d.period)-1])+indicatorPart+'.xls';
  document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
 }
 function printReport(){
@@ -424,10 +435,11 @@ function printReport(){
  const head='<tr>'+d.headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr>';
  const body=d.rows.map(row=>'<tr>'+row.map((v,i)=>'<td>'+(v===''?'—':esc(typeof v==='number'&&i===d.headers.length-3?pct(v):typeof v==='number'?fmt(v):v))+'</td>').join('')+'</tr>').join('');
  w.addEventListener('load',()=>w.print(),{once:true});
- w.document.write('<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Laporan SPM '+d.year+'</title><style>@page{size:landscape;margin:12mm}body{font:10px Arial,sans-serif;color:#183746}h1,h2,p{text-align:center;margin:5px}h1{font-size:17px}h2{font-size:14px}p{font-size:10px;margin-bottom:16px}table{width:100%;border-collapse:collapse;font-size:8px}th,td{border:1px solid #9aa; padding:5px;text-align:left;vertical-align:top}th{background:#eaf5f2}td:nth-child(1),td:nth-child(4){text-align:right}.foot{margin-top:14px;text-align:right;font-size:8px;color:#526}</style></head><body><h1>UPT PUSKESMAS LENDAH I</h1><h2>LAPORAN STANDAR PELAYANAN MINIMAL</h2><p>Tahun '+d.year+' · '+esc(d.title)+'</p><table><thead>'+head+'</thead><tbody>'+body+'</tbody></table><div class="foot">Dicetak dari SPM LENSA</div></body></html>');
+ w.document.write('<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Laporan SPM '+d.year+' - '+esc(d.title)+'</title><style>@page{size:landscape;margin:12mm}body{font:10px Arial,sans-serif;color:#183746}h1,h2,p{text-align:center;margin:5px}h1{font-size:17px}h2{font-size:14px}p{font-size:10px;margin-bottom:16px}table{width:100%;border-collapse:collapse;font-size:8px}th,td{border:1px solid #9aa; padding:5px;text-align:left;vertical-align:top}th{background:#eaf5f2}td:nth-child(1),td:nth-child(4){text-align:right}.foot{margin-top:14px;text-align:right;font-size:8px;color:#526}</style></head><body><h1>UPT PUSKESMAS LENDAH I</h1><h2>LAPORAN STANDAR PELAYANAN MINIMAL</h2><p>Tahun '+d.year+' · '+esc(d.title)+'</p><table><thead>'+head+'</thead><tbody>'+body+'</tbody></table><div class="foot">Dicetak dari SPM LENSA</div></body></html>');
  w.document.close();
 }
 document.getElementById('report-period')?.addEventListener('change',()=>renderReport());
+document.getElementById('report-indicator-select')?.addEventListener('change',()=>renderReport());
 document.getElementById('report-excel')?.addEventListener('click',downloadReportExcel);
 document.getElementById('report-pdf')?.addEventListener('click',printReport);
 document.getElementById('report-refresh')?.addEventListener('click',()=>loadSPMData(selectedYear));
