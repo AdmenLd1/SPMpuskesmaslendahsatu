@@ -37,10 +37,10 @@ function setupSPM() {
       const indikator = String(r[1] || '').trim();
       const metode = /KOHORT/i.test(indikator) ? 'KOHORT' : 'KUMULATIF';
       const jmlFormula = formulas[i][15] || '';
-      let summaryRule = 'SUM_MONTHS', summaryMonth = '';
-      if (/^=K\d+$/i.test(jmlFormula)) { summaryRule = 'MONTH_VALUE'; summaryMonth = 7; }
-      if (Number(kode) === 8 || Number(kode) === 10) summaryRule = 'SOURCE_FIXED';
-      const percentRule = Number(kode) === 10 ? 'SOURCE_FIXED' : 'FROM_SUMMARY';
+      let summaryRule = 'SOURCE_FIXED', summaryMonth = '';
+      if (/^=SUM\(/i.test(jmlFormula)) summaryRule = 'SUM_MONTHS';
+      else if (/^=K\d+$/i.test(jmlFormula)) { summaryRule = 'MONTH_VALUE'; summaryMonth = 7; }
+      const percentRule = formulas[i][16] ? 'FROM_SUMMARY' : 'SOURCE_FIXED';
       const target = Number(r[2]) || 0;
       const sourceJml = r[15] === '' || r[15] == null ? null : Number(r[15]);
       const sourcePersen = r[16] === '' || r[16] == null ? null : Number(r[16]);
@@ -82,11 +82,11 @@ function getAppData() {
       if (idx >= 0 && idx < 12) monthly[idx] = x[3] === '' || x[3] == null ? null : Number(x[3]);
     });
     const sum = monthly.reduce((a,v) => a + (Number(v)||0), 0);
-    const rule = String(r[5] || 'SUM_MONTHS');
+    const rule = String(r[5] || 'SOURCE_FIXED');
     let total = sum;
     if (rule === 'SOURCE_FIXED') total = Number(r[7]) || 0;
     if (rule === 'MONTH_VALUE') total = Number(monthly[Number(r[6])-1]) || 0;
-    const percent = String(r[8] || 'FROM_SUMMARY') === 'SOURCE_FIXED'
+    const percent = String(r[8] || 'SOURCE_FIXED') === 'SOURCE_FIXED'
       ? Number(r[9]) || 0
       : (Number(r[2]) ? total / Number(r[2]) * 100 : 0);
     const note = nRows.find(x => String(x[0]) === kode);
