@@ -271,7 +271,7 @@ function renderSPM(data){
   const indBody=document.querySelector('#indikator tbody');
   if(indBody) indBody.innerHTML=items.map(x=>{
     const monthsHtml=(x.monthly||Array(12).fill(null)).map(v=>'<td class="num-cell">'+(v===null||v===''?'—':fmt(v))+'</td>').join('');
-    const p=Number(x.persentase)||0,capClass=p>=100?'achieved':p>=80?'near':p>0?'low':'no-data',capLabel=p>=100?'Tercapai':p>=80?'Mendekati':p>0?'Perlu perhatian':'Belum ada';
+    const p=Number(x.persentase)||0,capClass=p>=100?'achieved':p>0?'low':'no-data',capLabel=p>=100?'Tercapai':p>0?'Belum tercapai':'Belum ada';
     const capaian='<div class="cap-cell"><div class="cap-top"><b>'+pct(p)+'</b><span class="cap-status '+capClass+'">'+capLabel+'</span></div><div class="cap-track"><i class="'+capClass+'" style="width:'+Math.min(100,Math.max(0,p))+'%"></i></div></div>';
     return '<tr><td>'+esc(x.kode)+'</td><td><b>'+esc(x.indikator)+'</b><small class="method-tag">'+esc(x.metode||'')+'</small></td><td>'+fmt(x.target)+'</td>'+monthsHtml+'<td><b>'+fmt(x.total)+'</b></td><td class="cap-column">'+capaian+'</td><td class="long-cell">'+(x.analisa?esc(x.analisa):'<span class="muted-cell">Belum diisi</span>')+'</td><td class="long-cell">'+(x.rtl?esc(x.rtl):'<span class="muted-cell">Belum diisi</span>')+'</td><td><button class="btn light" data-edit-code="'+escAttr(x.kode)+'">Perbarui</button></td></tr>';
   }).join('');
